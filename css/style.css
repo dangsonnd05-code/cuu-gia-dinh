@@ -1274,3 +1274,126 @@ html, body {
   font-weight: 700;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
 }
+
+/* Touch Devices & Dedicated Landscape Phone Layout */
+body.is-touch #bottom-bar {
+  display: none;
+}
+
+.t-btn {
+  min-width: 82px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  letter-spacing: 0.2px;
+}
+
+.t-interact {
+  width: 100%;
+  min-width: 172px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+@media (orientation: landscape) and (max-height: 580px), (orientation: landscape) and (max-width: 980px) {
+  body.is-touch .overlay-screen {
+    align-items: flex-start;
+    padding: 10px 16px;
+  }
+  body.is-touch .title-card {
+    padding: 16px 20px;
+  }
+  body.is-touch .title-cast {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.is-touch #top-bar {
+    top: 6px;
+    left: 10px;
+    right: 10px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  body.is-touch .rescue-panel {
+    padding: 5px 9px;
+  }
+  body.is-touch .panel-label {
+    display: none;
+  }
+  body.is-touch .member-badge {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+  body.is-touch .member-badge small {
+    display: none;
+  }
+  body.is-touch .objective-panel {
+    padding: 5px 10px;
+    max-width: 44vw;
+    flex: 0 1 auto;
+    text-align: right;
+  }
+  body.is-touch #objective-text {
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+  body.is-touch .truth-counter {
+    font-size: 10.5px;
+    margin-top: 2px;
+  }
+  body.is-touch #room-indicator {
+    top: 48px;
+    bottom: auto;
+    left: 10px;
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+  body.is-touch #joystick-zone {
+    left: 12px;
+    bottom: 12px;
+    width: 126px;
+    height: 126px;
+  }
+  body.is-touch #joystick-base {
+    width: 104px;
+    height: 104px;
+  }
+  body.is-touch #joystick-stick {
+    width: 42px;
+    height: 42px;
+  }
+  body.is-touch #touch-actions {
+    right: 12px;
+    bottom: 12px;
+    gap: 6px;
+  }
+  body.is-touch .t-btn {
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 12px;
+    min-width: 78px;
+  }
+  body.is-touch .t-interact {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    min-width: 164px;
+  }
+  body.is-touch #dialogue-box {
+    bottom: 12px;
+    width: min(410px, calc(100vw - 340px));
+    padding: 8px 11px;
+    gap: 10px;
+  }
+  body.is-touch #dialogue-portrait {
+    width: 44px;
+    height: 58px;
+  }
+  body.is-touch #dialogue-text {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  body.is-touch .dialogue-hint {
+    display: none;
+  }
+}

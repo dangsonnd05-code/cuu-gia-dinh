@@ -46,11 +46,11 @@
         <div><span>WASD / Cần ảo</span> Di chuyển</div>
         <div><span>Chuột / Vuốt phải</span> Nhìn xung quanh</div>
         <div><span>Shift / Kéo mạnh</span> Đi nhanh</div>
-        <div><span>F / Nút Đèn</span> Bật / Tắt đèn pin</div>
-        <div><span>Q / Nút UV</span> Đổi Đèn Thường / Đèn UV</div>
-        <div><span>E / Chạm nút</span> Tương tác & Giải đố</div>
+        <div><span>F / Đèn pin</span> Bật / Tắt đèn pin</div>
+        <div><span>Q / Tia UV</span> Đổi Đèn Thường / Đèn UV</div>
+        <div><span>V / Giọng nói</span> Bật / Tắt lồng tiếng</div>
+        <div><span>E / Tương tác</span> Tương tác & Giải đố</div>
         <div><span>Tab / Bản đồ</span> Nhật ký, Túi đồ & Bản đồ</div>
-        <div><span>Hỗ trợ</span> PC & Điện thoại cảm ứng</div>
       </div>
 
       <div class="title-actions">
@@ -58,16 +58,16 @@
       </div>
 
       <div id="pwa-install-box" class="pwa-install-box hidden">
-        <div class="pwa-title">📲 LƯU GAME THÀNH APP TRÊN ĐIỆN THOẠI</div>
+        <div class="pwa-title">LƯU GAME THÀNH APP TRÊN ĐIỆN THOẠI</div>
         <p id="pwa-desc" class="pwa-desc">Tải game về màn hình chính để lần sau mở chơi ngay — mỗi khi có bản mới, app sẽ tự cập nhật!</p>
         <div id="pwa-zalo-warn" class="pwa-zalo-warn hidden">
           Bạn đang mở trong trình duyệt thu gọn của Zalo/Messenger. Hãy bấm <strong>⋮ / ⋯</strong> ở góc trên → chọn <strong>Mở bằng Safari / Chrome</strong> để lưu thành App.
         </div>
-        <button id="btn-install-pwa" class="btn-secondary pwa-btn" type="button">TẢI GAME THÀNH APP</button>
+        <button id="btn-install-pwa" class="btn-secondary pwa-btn" type="button">Tải game thành App</button>
         <div id="pwa-ios-steps" class="pwa-ios-steps hidden">
           <strong>Trên iPhone (Safari):</strong><br/>
-          1. Bấm nút <strong>Chia sẻ (ô vuông có mũi tên lên ⬆️)</strong> ở thanh dưới màn hình.<br/>
-          2. Kéo xuống chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → Bấm <strong>Thêm</strong>.
+          1. Bấm nút <strong>Chia sẻ (ô vuông có mũi tên lên)</strong> ở thanh dưới màn hình.<br/>
+          2. Kéo xuống chọn <strong>"Thêm vào MH chính"</strong> → Bấm <strong>Thêm</strong>.
         </div>
       </div>
     </div>
@@ -123,12 +123,15 @@
         </div>
       </div>
       <div id="touch-actions">
-        <button id="touch-map" class="t-btn" type="button">🗺️ Bản đồ</button>
         <div class="t-row">
-          <button id="touch-light" class="t-btn" type="button">🔦 Đèn</button>
-          <button id="touch-uv" class="t-btn" type="button">🟣 Tia UV</button>
+          <button id="touch-voice" class="t-btn active" type="button">Giọng nói</button>
+          <button id="touch-map" class="t-btn" type="button">Bản đồ</button>
         </div>
-        <button id="touch-interact" class="t-btn t-interact" type="button">✋ Tương tác</button>
+        <div class="t-row">
+          <button id="touch-light" class="t-btn" type="button">Đèn pin</button>
+          <button id="touch-uv" class="t-btn" type="button">Tia UV</button>
+        </div>
+        <button id="touch-interact" class="t-btn t-interact" type="button">Tương tác</button>
       </div>
     </div>
 
@@ -136,10 +139,11 @@
       <div id="flashlight-hud">
         <div class="hud-pill" id="pill-light">Đèn Pin [F]: <strong>BẬT</strong></div>
         <div class="hud-pill" id="pill-mode">Chế độ [Q]: <strong>THƯỜNG</strong></div>
+        <div class="hud-pill" id="pill-voice">Giọng nói [V]: <strong class="ok">BẬT</strong></div>
         <div class="hud-pill" id="pill-power">Điện nhà: <strong class="warn">MẤT ĐIỆN</strong></div>
       </div>
       <div id="controls-mini">
-        [WASD] Đi • [F] Đèn • [Q] UV • [E] Tương tác • [Tab] Bản đồ & Nhật ký
+        [WASD] Đi • [F] Đèn • [Q] UV • [V] Giọng nói • [E] Tương tác • [Tab] Bản đồ
       </div>
     </div>
   </div>

@@ -8,6 +8,79 @@ class SoundEngine {
     this.uvOsc = null;
     this.uvGain = null;
     this.initialized = false;
+    this.voiceEnabled = true;
+    this.viVoice = null;
+  }
+
+  _pickVietnameseVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return (
+      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('vi')) ||
+      voices.find((v) => /vietnam|tiếng việt/i.test(v.name || '')) ||
+      null
+    );
+  }
+
+  unlockVoice() {
+    if (!('speechSynthesis' in window)) return;
+    this.viVoice = this._pickVietnameseVoice();
+    window.speechSynthesis.onvoiceschanged = () => {
+      this.viVoice = this._pickVietnameseVoice();
+    };
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // Ignore if restricted
+    }
+  }
+
+  stopSpeak() {
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  speak(speaker, text) {
+    if (!this.voiceEnabled || !text || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/\[.*?\]/g, '').trim();
+      if (!clean) return;
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'vi-VN';
+      if (!this.viVoice) this.viVoice = this._pickVietnameseVoice();
+      if (this.viVoice) u.voice = this.viVoice;
+
+      const s = (speaker || '').toLowerCase();
+      if (s.includes('trang')) {
+        u.pitch = 1.32;
+        u.rate = 1.02;
+      } else if (s.includes('đăng')) {
+        u.pitch = 1.06;
+        u.rate = 1.04;
+      } else if (s.includes('toàn')) {
+        u.pitch = 1.18;
+        u.rate = 0.94;
+      } else if (s.includes('bác sĩ') || s.includes('gương') || s.includes('đầu dây')) {
+        u.pitch = 0.88;
+        u.rate = 0.9;
+      } else {
+        // Bố Sơn
+        u.pitch = 0.86;
+        u.rate = 0.98;
+      }
+      u.volume = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // Ignore TTS failures gracefully
+    }
   }
 
   init() {

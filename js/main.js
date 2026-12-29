@@ -120,6 +120,7 @@ function showDialogue(speaker, text, duration = 6200) {
   dialogueSpeaker.textContent = speaker;
   dialogueText.textContent = text;
   dialogueBox.classList.remove('hidden');
+  sound.speak(speaker, text);
   clearTimeout(dialogueTimer);
   dialogueTimer = setTimeout(() => {
     dialogueBox.classList.add('hidden');
@@ -150,6 +151,11 @@ function updateHUD() {
 
   const powerPill = document.getElementById('pill-power');
   powerPill.innerHTML = `Điện nhà: <strong class="${state.powerOn ? 'ok' : 'warn'}">${state.powerOn ? 'ĐÃ CÓ ĐIỆN' : 'MẤT ĐIỆN'}</strong>`;
+
+  const voicePill = document.getElementById('pill-voice');
+  if (voicePill) {
+    voicePill.innerHTML = `Giọng nói [V]: <strong class="${sound.voiceEnabled ? 'ok' : 'warn'}">${sound.voiceEnabled ? 'BẬT' : 'TẮT'}</strong>`;
+  }
 
   document.getElementById('truth-count').textContent = state.truthIds.size;
 
@@ -197,6 +203,7 @@ function updateHUD() {
   sound.setUVHum(state.started && !state.activeModal && state.flashlightOn && state.uvMode);
   if (touchUvBtn) touchUvBtn.classList.toggle('active', state.uvMode);
   if (touchLightBtn) touchLightBtn.classList.toggle('active', state.flashlightOn);
+  if (touchVoiceBtn) touchVoiceBtn.classList.toggle('active', sound.voiceEnabled);
   syncTouchControlsVisibility();
 }
 
@@ -206,12 +213,15 @@ function updateHUD() {
 const keys = {};
 
 const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+document.body.classList.toggle('is-touch', isTouchDevice);
 const touchControlsEl = document.getElementById('touch-controls');
 const touchInteractBtn = document.getElementById('touch-interact');
 const touchLightBtn = document.getElementById('touch-light');
 const touchUvBtn = document.getElementById('touch-uv');
+const touchVoiceBtn = document.getElementById('touch-voice');
 const touchMapBtn = document.getElementById('touch-map');
 const joyInput = { x: 0, y: 0 };
+const visitedRooms = new Set(['Sảnh Chính']);
 
 function requestLock() {
   if (state.activeModal || state.gameEnded) return;
@@ -277,10 +287,16 @@ window.addEventListener('keydown', (e) => {
     state.uvMode = !state.uvMode;
     sound.playClick(state.uvMode ? 940 : 620);
     updateHUD();
+  } else if (code === 'KeyV') {
+    sound.voiceEnabled = !sound.voiceEnabled;
+    if (!sound.voiceEnabled) sound.stopSpeak();
+    sound.playClick(sound.voiceEnabled ? 760 : 440);
+    updateHUD();
   } else if (code === 'KeyE') {
     triggerInteract();
   } else if (code === 'Space') {
     dialogueBox.classList.add('hidden');
+    sound.stopSpeak();
   }
 });
 
@@ -405,6 +421,14 @@ renderer.domElement.addEventListener('mousedown', (e) => {
       updateHUD();
     };
   }
+  if (touchVoiceBtn) {
+    touchVoiceBtn.onclick = () => {
+      sound.voiceEnabled = !sound.voiceEnabled;
+      if (!sound.voiceEnabled) sound.stopSpeak();
+      sound.playClick(sound.voiceEnabled ? 760 : 440);
+      updateHUD();
+    };
+  }
   if (touchMapBtn) {
     touchMapBtn.onclick = () => {
       if (!state.activeModal) openJournal();
@@ -414,7 +438,10 @@ renderer.domElement.addEventListener('mousedown', (e) => {
     touchInteractBtn.onclick = () => triggerInteract();
   }
   interactPromptEl.onclick = () => triggerInteract();
-  dialogueBox.onclick = () => dialogueBox.classList.add('hidden');
+  dialogueBox.onclick = () => {
+    dialogueBox.classList.add('hidden');
+    sound.stopSpeak();
+  };
 })();
 
 // =========================================================
@@ -1011,6 +1038,7 @@ function showFinalResult(isTrueEnding) {
       <p>Cánh cửa bật mở trong ánh nắng sớm rực rỡ. Mùi hương trầm và bóng tối ngôi nhà tan biến, nhường chỗ cho tiếng thở phào và nụ cười hạnh phúc khi cả 4 thành viên gia đình đoàn tụ bên nhau.</p>
       <p style="color:#58d68d;"><strong>Chúc mừng! Bố Sơn đã giải cứu trọn vẹn Mẹ Toàn, Đăng và Trang!</strong></p>
     `;
+    sound.speak('Mẹ Toàn', 'Chúc mừng cả nhà đã vượt qua cơn ác mộng. Bố Sơn, Đăng và Trang bình an bên nhau rồi.');
   } else {
     sound.playStinger();
     tag.textContent = 'PSYCHOLOGICAL ENDING (2/2)';
@@ -1020,6 +1048,7 @@ function showFinalResult(isTrueEnding) {
       <p>Tiếng sấm rền vang, ánh đèn vụt tắt, và chiếc đồng hồ quả lắc lại tích tắc quay ngược về đúng <strong>00:00</strong>. Ký ức chưa được tha thứ sẽ mãi giữ bạn ở lại...</p>
       <p style="color:#f2b866;"><em>Gợi ý: Hãy thử tìm đủ 3 Mảnh Sự Thật (ở Khu Bếp, Phòng Bé Trang, Phòng Anh Đăng) để mở khóa True Ending!</em></p>
     `;
+    sound.speak('Bố Sơn', 'Không... Cánh cửa lại dẫn về đúng sảnh chính lúc không giờ.');
   }
 }
 
@@ -1137,11 +1166,25 @@ function animate(now) {
       }
     }
 
-    // Room indicator
+    // Room indicator + first-visit spoken cue
     const room = world.getRoomName(player.pos.x, player.pos.z);
     if (room !== lastRoom) {
       lastRoom = room;
       roomIndicator.textContent = room;
+      if (!visitedRooms.has(room)) {
+        visitedRooms.add(room);
+        const roomLines = {
+          'Khu Bếp & Cầu Dao': 'Đây là khu bếp. Phía tây có bảng cầu dao điện, trên kệ còn có thể có đồ của Trang.',
+          'Phòng Bé Trang': 'Phòng của Trang đây rồi... Nghe như có tiếng gõ từ trong tủ gỗ.',
+          'Hành Lang Chính': 'Hành lang dài và lạnh quá... Chiếc đồng hồ quả lắc đứng ở không giờ mười lăm.',
+          'Phòng Học Anh Đăng': 'Phòng của Đăng! Bật tia UV xem thằng bé có để lại lời nhắn nào trên tường không.',
+          'Phòng Thờ Gia Tiên': 'Mùi hương trầm từ bàn thờ... Cần sắp xếp bốn kỷ vật theo đúng dòng thời gian.',
+          'Phòng Ngủ Mẹ Toàn': 'Mẹ Toàn đang ở phía sau vách kính kia! Trên tủ đầu giường có chiếc đài radio cũ.',
+        };
+        if (roomLines[room]) {
+          showDialogue('Bố Sơn', roomLines[room], 5200);
+        }
+      }
     }
 
     // Scripted Psychological Events
@@ -1257,11 +1300,18 @@ function animate(now) {
       crosshairEl.classList.add('active');
       interactPromptEl.textContent = currentTarget.label;
       interactPromptEl.classList.remove('hidden');
-      if (touchInteractBtn) touchInteractBtn.classList.add('ready');
+      if (touchInteractBtn) {
+        touchInteractBtn.classList.add('ready');
+        const shortLabel = currentTarget.label.replace(/^\[E\]\s*/, '');
+        touchInteractBtn.textContent = shortLabel.length > 22 ? shortLabel.slice(0, 22) + '...' : shortLabel;
+      }
     } else {
       crosshairEl.classList.remove('active');
       interactPromptEl.classList.add('hidden');
-      if (touchInteractBtn) touchInteractBtn.classList.remove('ready');
+      if (touchInteractBtn) {
+        touchInteractBtn.classList.remove('ready');
+        touchInteractBtn.textContent = 'Tương tác';
+      }
     }
   }
 
@@ -1273,14 +1323,23 @@ function animate(now) {
 // =========================================================
 document.getElementById('btn-start').onclick = () => {
   sound.init();
+  sound.unlockVoice();
   state.started = true;
   titleScreen.classList.add('hidden');
   hudEl.classList.remove('hidden');
   updateHUD();
   requestLock();
+  if (isTouchDevice) {
+    try {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      screen.orientation?.lock?.('landscape').catch(() => {});
+    } catch {
+      // Ignore if browser restricts orientation lock
+    }
+  }
   showDialogue(
     'Bố Sơn',
-    '00:00 rồi... Toàn, Đăng, Trang đâu cả rồi?! Phía Đông có tiếng khóc của Bé Trang, trên tường Sảnh còn có bức tranh gia đình...',
+    '00:00 rồi... Toàn, Đăng, Trang đâu cả rồi?! Phía Đông có tiếng khóc của Trang, trên tường Sảnh còn có bức tranh gia đình...',
     7500
   );
 };
