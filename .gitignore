@@ -1,0 +1,3 @@
+*.bat
+share_server.py
+__pycache__/

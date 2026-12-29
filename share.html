@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chia Sẻ Game Cho Bố Mẹ — Ánh Đèn Lúc Nửa Đêm</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b1721, #07080b);
+      color: #f3efe6;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .card {
+      max-width: 720px;
+      width: 100%;
+      background: rgba(14, 16, 24, 0.94);
+      border: 1px solid rgba(242, 184, 102, 0.3);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+    }
+    h1 { color: #f2b866; margin-top: 0; font-size: 26px; }
+    .sub { color: #a7adba; margin-bottom: 22px; }
+    .box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .box h2 { margin: 0 0 8px; font-size: 18px; color: #ffcf87; }
+    .url-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .url-box {
+      flex: 1;
+      min-width: 220px;
+      background: #0a0c12;
+      border: 1px solid rgba(242,184,102,0.45);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-family: Consolas, monospace;
+      font-size: 16px;
+      color: #58d68d;
+    }
+    button, a.btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-gold { background: linear-gradient(135deg, #d4943a, #f2b866); color: #161108; }
+    .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    ol { line-height: 1.7; padding-left: 20px; color: #dcd7ce; }
+    .note { font-size: 13px; color: #9da3b0; }
+    .photo-preview {
+      width: 120px;
+      border-radius: 10px;
+      border: 2px solid rgba(242,184,102,0.5);
+      float: right;
+      margin-left: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="photo-preview" src="assets/family_real.jpg" alt="Gia đình" />
+    <h1>CHIA SẺ GAME LÊN ĐIỆN THOẠI BỐ MẸ</h1>
+    <p class="sub">Game đã được tối ưu điều khiển cảm ứng (cần ảo di chuyển + vuốt xoay góc nhìn + nút Đèn/UV/Tương tác) và lồng ghép ảnh thật của gia đình!</p>
+
+    <div class="box">
+      <h2>Cách 1: Bố mẹ ở nhà (dùng chung Wi-Fi với máy tính này)</h2>
+      <p>Gửi đường link dưới đây qua Zalo cho <strong>Bố Sơn</strong> và <strong>Mẹ Toàn</strong> bấm vào mở trên Chrome/Safari:</p>
+      <div class="url-row">
+        <div id="lan-url" class="url-box">Đang lấy địa chỉ Wi-Fi...</div>
+        <button id="btn-copy" class="btn-gold">Sao chép Link</button>
+      </div>
+      <p class="note" id="copy-status">Lưu ý: Giữ cửa sổ dòng lệnh <code>SHARE_CHO_BO_ME.bat</code> mở trong lúc bố mẹ chơi. Nếu điện thoại không vào được, hãy cho phép Python qua Windows Firewall (Private Network).</p>
+    </div>
+
+    <div class="box">
+      <h2>Cách 2: Tạo 1 Link Cố Định (Bố mẹ tải 1 lần — Tự động cập nhật bản mới mãi mãi!)</h2>
+      <p>Game đã tích hợp <strong>PWA + Auto-Update</strong> (icon app là ảnh gia đình). Để bố mẹ không bao giờ phải tải lại link mới:</p>
+      <ol>
+        <li>Đăng nhập miễn phí vào <a href="https://app.netlify.com" target="_blank" style="color:#f2b866;">Netlify</a> (hoặc GitHub Pages / Vercel) và kéo thả thư mục <code>d:\Game</code> lên để tạo <strong>1 link cố định</strong> (ví dụ: <code>https://cuu-gia-dinh.netlify.app</code>).</li>
+        <li>Gửi link đó qua Zalo cho bố mẹ. Bố mẹ mở bằng <strong>Safari (iPhone)</strong> hoặc <strong>Chrome (Android)</strong> rồi bấm nút <strong>"📲 TẢI GAME THÀNH APP"</strong> (hoặc <em>Thêm vào MH chính</em>).</li>
+        <li>Mỗi lần bạn sửa game xong, chỉ cần kéo đè thư mục <code>d:\Game</code> vào lại đúng site đó (và tăng nhẹ số trong <code>version.json</code>, ví dụ <code>1.2.1</code>). Bố mẹ mở app trên điện thoại sẽ <strong>tự cập nhật bản mới ngay lập tức</strong> mà không cần tải lại!</li>
+      </ol>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a class="btn btn-gold" href="index.html">Chơi Thử Ngay Trên Máy Này</a>
+    </div>
+  </div>
+
+  <script>
+    fetch('/api/share-info')
+      .then((r) => r.json())
+      .then((d) => {
+        document.getElementById('lan-url').textContent = d.lanUrl;
+      })
+      .catch(() => {
+        document.getElementById('lan-url').textContent = 'Hãy chạy SHARE_CHO_BO_ME.bat để lấy IP Wi-Fi';
+      });
+
+    document.getElementById('btn-copy').onclick = async () => {
+      const txt = document.getElementById('lan-url').textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById('copy-status').innerHTML = '<strong style="color:#58d68d;">Đã sao chép! Hãy dán vào Zalo gửi cho bố mẹ.</strong>';
+      } catch {
+        alert('Link của bạn: ' + txt);
+      }
+    };
+  </script>
+</body>
+</html>

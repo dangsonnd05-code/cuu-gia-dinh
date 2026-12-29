@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Cứu Gia Đình" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#07080b" />
+  <title>Ánh Đèn Lúc Nửa Đêm — Giải Cứu Gia Đình</title>
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Atmospheric Overlays -->
+  <div id="dread-vignette"></div>
+  <div id="uv-screen-tint"></div>
+  <div id="lightning-flash"></div>
+
+  <!-- Title Screen -->
+  <div id="title-screen" class="overlay-screen active">
+    <div class="title-card">
+      <div class="title-eyebrow">KINH DỊ TÂM LÝ • GIẢI ĐỐ • GÓC NHÌN THỨ NHẤT 3D</div>
+      <h1 class="game-title">ÁNH ĐÈN LÚC NỬA ĐÊM</h1>
+      <p class="game-subtitle">Ngôi nhà ký ức — Giải cứu gia đình</p>
+
+      <div class="story-intro">
+        <p><strong>00:00.</strong> Cơn bão quất mạnh vào cửa kính, cả ngôi nhà mất điện hoàn toàn.</p>
+        <p>Bạn là <strong>Bố Sơn</strong>. Tiếng khóc khe khẽ và những tiếng gõ cửa vang lên từ khắp các căn phòng bị niêm phong. <strong>Mẹ Toàn</strong>, con trai <strong>Đăng</strong> và con gái <strong>Trang</strong> đều đang mắc kẹt trong bóng tối.</p>
+        <p>Hãy dùng <strong>Đèn pin</strong>, chuyển sang <strong>Tia UV [Q]</strong> để soi ra sự thật ẩn trên tường, giải các câu đố và đưa cả gia đình ra ngoài trước khi ký ức nuốt chửng bạn.</p>
+      </div>
+
+      <div class="title-cast">
+        <div class="cast-card"><img src="assets/characters/bo_son.jpg" alt="Bố Sơn" /><span>Bố Sơn</span><small>Người giải cứu</small></div>
+        <div class="cast-card"><img src="assets/characters/me_toan.jpg" alt="Mẹ Toàn" /><span>Mẹ Toàn</span><small>Phòng Thờ</small></div>
+        <div class="cast-card"><img src="assets/characters/anh_dang.jpg" alt="Anh Đăng" /><span>Anh Đăng</span><small>Phòng Thiên Văn</small></div>
+        <div class="cast-card"><img src="assets/characters/be_trang.jpg" alt="Bé Trang" /><span>Bé Trang</span><small>Phòng Tranh</small></div>
+      </div>
+
+      <div class="controls-grid">
+        <div><span>WASD / Cần ảo</span> Di chuyển</div>
+        <div><span>Chuột / Vuốt phải</span> Nhìn xung quanh</div>
+        <div><span>Shift / Kéo mạnh</span> Đi nhanh</div>
+        <div><span>F / Nút Đèn</span> Bật / Tắt đèn pin</div>
+        <div><span>Q / Nút UV</span> Đổi Đèn Thường / Đèn UV</div>
+        <div><span>E / Chạm nút</span> Tương tác & Giải đố</div>
+        <div><span>Tab / Bản đồ</span> Nhật ký, Túi đồ & Bản đồ</div>
+        <div><span>Hỗ trợ</span> PC & Điện thoại cảm ứng</div>
+      </div>
+
+      <div class="title-actions">
+        <button id="btn-start" class="btn-primary">BẮT ĐẦU GIẢI CỨU</button>
+      </div>
+
+      <div id="pwa-install-box" class="pwa-install-box hidden">
+        <div class="pwa-title">📲 LƯU GAME THÀNH APP TRÊN ĐIỆN THOẠI</div>
+        <p id="pwa-desc" class="pwa-desc">Tải game về màn hình chính để lần sau mở chơi ngay — mỗi khi có bản mới, app sẽ tự cập nhật!</p>
+        <div id="pwa-zalo-warn" class="pwa-zalo-warn hidden">
+          Bạn đang mở trong trình duyệt thu gọn của Zalo/Messenger. Hãy bấm <strong>⋮ / ⋯</strong> ở góc trên → chọn <strong>Mở bằng Safari / Chrome</strong> để lưu thành App.
+        </div>
+        <button id="btn-install-pwa" class="btn-secondary pwa-btn" type="button">TẢI GAME THÀNH APP</button>
+        <div id="pwa-ios-steps" class="pwa-ios-steps hidden">
+          <strong>Trên iPhone (Safari):</strong><br/>
+          1. Bấm nút <strong>Chia sẻ (ô vuông có mũi tên lên ⬆️)</strong> ở thanh dưới màn hình.<br/>
+          2. Kéo xuống chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → Bấm <strong>Thêm</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="update-toast" class="update-toast hidden">✨ Đang cập nhật phiên bản game mới...</div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div id="top-bar">
+      <div class="rescue-panel">
+        <div class="panel-label">GIA ĐÌNH (BỐ SƠN)</div>
+        <div class="member-badges">
+          <div id="badge-trang" class="member-badge trapped">
+            <span class="dot"></span> Bé Trang <small id="status-trang">Đang mắc kẹt</small>
+          </div>
+          <div id="badge-dang" class="member-badge trapped">
+            <span class="dot"></span> Anh Đăng <small id="status-dang">Đang mắc kẹt</small>
+          </div>
+          <div id="badge-toan" class="member-badge trapped">
+            <span class="dot"></span> Mẹ Toàn <small id="status-toan">Đang mắc kẹt</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="objective-panel">
+        <div class="panel-label">MỤC TIÊU HIỆN TẠI</div>
+        <div id="objective-text">Khám phá Sảnh Chính & tìm manh mối giải cứu gia đình</div>
+        <div class="truth-counter">Mảnh Sự Thật: <span id="truth-count">0</span>/3</div>
+      </div>
+    </div>
+
+    <div id="room-indicator">Sảnh Chính</div>
+
+    <div id="crosshair"></div>
+    <div id="interact-prompt" class="hidden"></div>
+
+    <div id="dialogue-box" class="hidden">
+      <img id="dialogue-portrait" src="assets/characters/bo_son.jpg" alt="Nhân vật" />
+      <div class="dialogue-content">
+        <div id="dialogue-speaker">Bố Sơn</div>
+        <div id="dialogue-text"></div>
+        <div class="dialogue-hint">Chạm hộp thoại hoặc nhấn [Space] để đóng</div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls (auto-shown on touchscreens) -->
+    <div id="touch-controls" class="hidden">
+      <div id="touch-look-zone"></div>
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-stick"></div>
+        </div>
+      </div>
+      <div id="touch-actions">
+        <button id="touch-map" class="t-btn" type="button">🗺️ Bản đồ</button>
+        <div class="t-row">
+          <button id="touch-light" class="t-btn" type="button">🔦 Đèn</button>
+          <button id="touch-uv" class="t-btn" type="button">🟣 Tia UV</button>
+        </div>
+        <button id="touch-interact" class="t-btn t-interact" type="button">✋ Tương tác</button>
+      </div>
+    </div>
+
+    <div id="bottom-bar">
+      <div id="flashlight-hud">
+        <div class="hud-pill" id="pill-light">Đèn Pin [F]: <strong>BẬT</strong></div>
+        <div class="hud-pill" id="pill-mode">Chế độ [Q]: <strong>THƯỜNG</strong></div>
+        <div class="hud-pill" id="pill-power">Điện nhà: <strong class="warn">MẤT ĐIỆN</strong></div>
+      </div>
+      <div id="controls-mini">
+        [WASD] Đi • [F] Đèn • [Q] UV • [E] Tương tác • [Tab] Bản đồ & Nhật ký
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause / Click to Resume Overlay -->
+  <div id="pause-overlay" class="overlay-screen hidden">
+    <div class="pause-card">
+      <h2>TẠM DỪNG</h2>
+      <p>Di chuyển chuột bị khóa khi chơi. Nhấn nút bên dưới để quay lại ngôi nhà.</p>
+      <div class="pause-buttons">
+        <button id="btn-resume" class="btn-primary">TIẾP TỤC CHƠI</button>
+        <button id="btn-open-journal-pause" class="btn-secondary">MỞ NHẬT KÝ & BẢN ĐỒ [TAB]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Journal, Inventory & Floorplan Map Modal -->
+  <div id="journal-modal" class="modal-backdrop hidden">
+    <div class="modal-window journal-window">
+      <div class="modal-header">
+        <div>
+          <h2>SỔ TAY CỦA BỐ SƠN</h2>
+          <p class="modal-sub">Ghi chép manh mối, vật phẩm đang giữ và sơ đồ ngôi nhà</p>
+        </div>
+        <button id="btn-close-journal" class="btn-close">Đóng [Tab / Esc]</button>
+      </div>
+      <div class="journal-tabs">
+        <button class="j-tab active" data-tab="map">Sơ Đồ Nhà</button>
+        <button class="j-tab" data-tab="clues">Manh Mối & Nhật Ký</button>
+        <button class="j-tab" data-tab="items">Vật Phẩm (<span id="inv-count">0</span>)</button>
+        <button class="j-tab" data-tab="characters">Hồ Sơ Gia Đình</button>
+      </div>
+      <div class="journal-body">
+        <div id="tab-map" class="j-panel active">
+          <canvas id="minimap-canvas" width="560" height="420"></canvas>
+          <div class="map-legend">
+            <span><i class="leg leg-player"></i> Bố Sơn</span>
+            <span><i class="leg leg-locked"></i> Cửa khóa</span>
+            <span><i class="leg leg-puzzle"></i> Cơ chế / Câu đố</span>
+            <span><i class="leg leg-saved"></i> Đã giải cứu</span>
+          </div>
+        </div>
+        <div id="tab-clues" class="j-panel">
+          <div id="clues-list" class="clues-list"></div>
+        </div>
+        <div id="tab-items" class="j-panel">
+          <div id="items-list" class="items-list"></div>
+        </div>
+        <div id="tab-characters" class="j-panel">
+          <div id="characters-list" class="characters-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Puzzle Modal -->
+  <div id="puzzle-modal" class="modal-backdrop hidden">
+    <div class="modal-window puzzle-window">
+      <div class="modal-header">
+        <div>
+          <h2 id="puzzle-title">CÂU ĐỐ</h2>
+          <p id="puzzle-subtitle" class="modal-sub"></p>
+        </div>
+        <button id="btn-close-puzzle" class="btn-close">Quay lại [Esc]</button>
+      </div>
+      <div id="puzzle-content" class="puzzle-body"></div>
+      <div id="puzzle-feedback" class="puzzle-feedback"></div>
+    </div>
+  </div>
+
+  <!-- Final Choice & Ending Screen -->
+  <div id="ending-screen" class="overlay-screen hidden">
+    <div class="ending-card">
+      <div id="ending-tag" class="title-eyebrow">KẾT THÚC</div>
+      <h1 id="ending-title">ÁNH BÌNH MINH</h1>
+      <div id="ending-story" class="ending-story"></div>
+      <div id="ending-choices" class="ending-choices hidden"></div>
+      <div id="ending-actions" class="hidden">
+        <button id="btn-restart" class="btn-primary">CHƠI LẠI TỪ ĐẦU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
