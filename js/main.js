@@ -115,12 +115,12 @@ function getPortraitForSpeaker(speaker) {
 }
 
 let dialogueTimer = null;
-function showDialogue(speaker, text, duration = 6200) {
+function showDialogue(speaker, text, duration = 6200, voiceId = null, filterMode = 'normal') {
   dialoguePortrait.src = getPortraitForSpeaker(speaker);
   dialogueSpeaker.textContent = speaker;
   dialogueText.textContent = text;
   dialogueBox.classList.remove('hidden');
-  sound.speak(speaker, text);
+  sound.playVoiceClip(voiceId, filterMode, speaker, text);
   clearTimeout(dialogueTimer);
   dialogueTimer = setTimeout(() => {
     dialogueBox.classList.add('hidden');
@@ -680,11 +680,10 @@ function triggerInteract() {
   if (!currentTarget) return;
   const id = currentTarget.id;
 
-  // DOORS
   if (id === 'door_kitchen') {
     sound.playDoorCreak();
     world.doors.door_kitchen.open();
-    showDialogue('Bố Sơn', 'Cửa Khu Bếp kẽo kẹt mở ra. Cần tìm bảng cầu dao và bất cứ thứ gì giúp ích được cho bọn trẻ.');
+    showDialogue('Bố Sơn', 'Cửa Khu Bếp kẽo kẹt mở ra. Cần tìm bảng cầu dao và bất cứ thứ gì giúp ích được cho bọn trẻ.', 6200, 'son_door_kitchen');
     return;
   }
 
@@ -700,7 +699,7 @@ function triggerInteract() {
         sound.playDoorCreak();
         world.doors.door_trang.open();
         currentTarget.label = '[E] Cửa Phòng Bé Trang (Đã mở)';
-        showDialogue('Bé Trang (từ bên trong)', 'Bố ơi!! Bố giải được mã rồi! Con đang trốn trong tủ gỗ nhưng nó bị kẹt hộp nhạc rồi...');
+        showDialogue('Bé Trang (từ bên trong)', 'Bố ơi!! Bố giải được mã rồi! Con đang trốn trong tủ gỗ nhưng nó bị kẹt hộp nhạc rồi...', 6500, 'trang_door_open');
         updateHUD();
       });
     });
@@ -719,7 +718,7 @@ function triggerInteract() {
         sound.playDoorCreak();
         world.doors.door_dang.open();
         currentTarget.label = '[E] Cửa Phòng Anh Đăng (Đã mở)';
-        showDialogue('Anh Đăng', 'Bố! Bố vào đây đi! Con tưởng cả nhà kẹt trong này mãi mãi rồi...');
+        showDialogue('Anh Đăng', 'Bố! Bố vào đây đi! Con tưởng cả nhà kẹt trong này mãi mãi rồi...', 6200, 'dang_door_open');
         updateHUD();
       });
     });
@@ -738,11 +737,11 @@ function triggerInteract() {
       state.masterDoorUnlocked = true;
       world.doors.door_master.open();
       currentTarget.label = '[E] Cửa Phòng Thờ & Mẹ Toàn (Đã mở)';
-      showDialogue('Bố Sơn', 'Chìa khóa đồng cổ vừa khít! Mẹ Toàn đang ở bên trong... Mùi hương trầm nồng quá.');
+      showDialogue('Bố Sơn', 'Chìa khóa đồng cổ vừa khít! Mẹ Toàn đang ở bên trong... Mùi hương trầm nồng quá.', 6200, 'son_door_master_open');
       updateHUD();
     } else {
       sound.playDoorLockedRattle();
-      showDialogue('Bố Sơn', 'Cửa Phòng Thờ khóa chặt bằng ổ đồng cổ. Có lẽ Anh Đăng hoặc các phòng kia giữ chìa khóa.');
+      showDialogue('Bố Sơn', 'Cửa Phòng Thờ khóa chặt bằng ổ đồng cổ. Có lẽ Anh Đăng hoặc các phòng kia giữ chìa khóa.', 6200, 'son_door_master_locked');
     }
     return;
   }
@@ -751,7 +750,7 @@ function triggerInteract() {
     const allSaved = state.rescued.trang && state.rescued.dang && state.rescued.toan;
     if (!allSaved) {
       sound.playDoorLockedRattle();
-      showDialogue('Bố Sơn', 'Mình không thể bỏ mặc Toàn, Đăng và Trang lại đây được! Phải cứu đủ cả 3 người trước.');
+      showDialogue('Bố Sơn', 'Mình không thể bỏ mặc Toàn, Đăng và Trang lại đây được! Phải cứu đủ cả 3 người trước.', 6200, 'son_exit_locked');
       return;
     }
     sound.playDoorCreak();
@@ -769,7 +768,7 @@ function triggerInteract() {
         world.dangBulb.baseIntensity = 0.85;
         world.corridorBulb.baseIntensity = 0.6;
         addClue('power', 'Đã khôi phục nguồn điện', 'Cầu dao đã bật sáng. Hành lang phía Bắc và bảng khóa phòng Anh Đăng đã có điện.');
-        showDialogue('Bố Sơn', 'Điện đã lên! Bây giờ mình có thể kiểm tra khóa điện tử phòng Anh Đăng ngoài hành lang.');
+        showDialogue('Bố Sơn', 'Điện đã lên! Bây giờ mình có thể kiểm tra khóa điện tử phòng Anh Đăng ngoài hành lang.', 6200, 'son_power_on');
         updateHUD();
       });
     });
@@ -778,18 +777,19 @@ function triggerInteract() {
 
   if (id === 'puzzle_musicbox') {
     if (state.musicBoxSolved) {
-      showDialogue('Bố Sơn', 'Hộp nhạc vẫn vang lên giai điệu bài hát ru dịu dàng của Toàn.');
+      showDialogue('Bố Sơn', 'Hộp nhạc vẫn vang lên giai điệu bài hát ru dịu dàng của Toàn.', 5200, 'son_musicbox_playing');
       return;
     }
     openModalForPuzzle(() => {
       showMusicBoxPuzzle(hasItem('wind_key'), () => {
         state.musicBoxSolved = true;
+        sound.playDoorCreak();
         world.npcs.trang.group.visible = true;
         const talkTrang = world.interactables.find((i) => i.id === 'talk_trang');
         if (talkTrang) talkTrang.enabled = true;
         const wardrobe = world.interactables.find((i) => i.id === 'wardrobe_trang');
         if (wardrobe) wardrobe.enabled = false;
-        showDialogue('Bé Trang', 'Huhu bố Sơn ơi!! Tủ mở rồi! Con ở đây nè bố!');
+        showDialogue('Bé Trang', 'Huhu bố Sơn ơi!! Tủ mở rồi! Con ở đây nè bố!', 5800, 'trang_musicbox_open');
       });
     });
     return;
@@ -816,7 +816,7 @@ function triggerInteract() {
         if (barrierInt) barrierInt.enabled = false;
         const talkToan = world.interactables.find((i) => i.id === 'talk_toan');
         if (talkToan) talkToan.enabled = true;
-        showDialogue('Mẹ Toàn', 'Anh Sơn... Vách kính tan rồi! Em ở ngay phòng bên cạnh!');
+        showDialogue('Mẹ Toàn', 'Anh Sơn... Vách kính tan rồi! Em ở ngay phòng bên cạnh!', 5800, 'toan_glass_shatter');
       });
     });
     return;
@@ -825,13 +825,13 @@ function triggerInteract() {
   // NPCs & CONTAINERS
   if (id === 'wardrobe_trang') {
     sound.playWoodKnock(3);
-    showDialogue('Bé Trang (trong tủ)', 'Bố ơi, chốt tủ nối với chiếc Hộp Nhạc trên bàn kia... Con nghe tiếng bố mà không đẩy ra được!');
+    showDialogue('Bé Trang (trong tủ)', 'Bố ơi, chốt tủ nối với chiếc Hộp Nhạc trên bàn kia... Con nghe tiếng bố mà không đẩy ra được!', 6200, 'trang_wardrobe_locked');
     return;
   }
 
   if (id === 'sanctuary_toan') {
     sound.playClick(320);
-    showDialogue('Mẹ Toàn', 'Vách kính này gắn liền với 4 Kỷ Vật trên Bàn Thờ phía Tây... Anh hãy nghe Đài Radio và xếp lại ký ức của nhà mình.');
+    showDialogue('Mẹ Toàn', 'Vách kính này gắn liền với 4 Kỷ Vật trên Bàn Thờ phía Tây... Anh hãy nghe Đài Radio và xếp lại ký ức của nhà mình.', 6500, 'toan_barrier');
     return;
   }
 
@@ -842,7 +842,7 @@ function triggerInteract() {
       currentTarget.enabled = false;
       moveNpcToFoyer('trang', -1.1, 8.8);
       addClue('trang_saved', 'Đã cứu Bé Trang', 'Trang đã ra Sảnh Chính đợi bố. Con bé nhắc anh Đăng bị kẹt sau cánh cửa cần nguồn điện từ Bếp và đồng hồ 00:15.');
-      showDialogue('Bé Trang', 'Con nhớ bố quá! Con sẽ chạy ra Sảnh Chính đứng đợi cạnh cửa trước. Bố nhớ cứu anh Đăng và mẹ Toàn nhé!');
+      showDialogue('Bé Trang', 'Con nhớ bố quá! Con sẽ chạy ra Sảnh Chính đứng đợi cạnh cửa trước. Bố nhớ cứu anh Đăng và mẹ Toàn nhé!', 7200, 'trang_rescued');
       updateHUD();
     }
     return;
@@ -856,7 +856,7 @@ function triggerInteract() {
       addItem('brass_key', 'Chìa Khóa Đồng Cổ', 'Chìa khóa mở cửa Phòng Thờ & Phòng Ngủ của Mẹ Toàn ở cuối hành lang Bắc.');
       moveNpcToFoyer('dang', 1.1, 8.8);
       addClue('dang_saved', 'Đã cứu Anh Đăng', 'Đăng trao cho bố Chìa Khóa Đồng Cổ mở Phòng Thờ và nhắc dùng đèn UV [Q] đọc tần số Radio trên tường phòng cậu ấy.');
-      showDialogue('Anh Đăng', 'Bố giỏi quá! Con cầm được Chìa Khóa Đồng Cổ của Phòng Thờ đây. Bố dùng đèn UV soi tường phòng con để lấy tần số Radio cứu mẹ Toàn, con ra Sảnh với em Trang trước!');
+      showDialogue('Anh Đăng', 'Bố giỏi quá! Con cầm được Chìa Khóa Đồng Cổ của Phòng Thờ đây. Bố dùng đèn UV soi tường phòng con để lấy tần số Radio cứu mẹ Toàn, con ra Sảnh với em Trang trước!', 8200, 'dang_rescued');
       updateHUD();
     }
     return;
@@ -869,7 +869,7 @@ function triggerInteract() {
       currentTarget.enabled = false;
       moveNpcToFoyer('toan', 0, 8.4);
       addClue('toan_saved', 'Đã cứu Mẹ Toàn', 'Cả gia đình đã đoàn tụ ở Sảnh Chính! Hãy quay lại Cửa Chính Thoát Hiểm.');
-      showDialogue('Mẹ Toàn', 'Anh Sơn... cuối cùng anh cũng tìm thấy em. Trang và Đăng đang đợi ngoài Sảnh. Hãy đưa cả nhà ra khỏi cơn ác mộng này đi anh!');
+      showDialogue('Mẹ Toàn', 'Anh Sơn... cuối cùng anh cũng tìm thấy em. Trang và Đăng đang đợi ngoài Sảnh. Hãy đưa cả nhà ra khỏi cơn ác mộng này đi anh!', 7800, 'toan_rescued');
       updateHUD();
     }
     return;
@@ -881,7 +881,7 @@ function triggerInteract() {
     currentTarget.mesh.visible = false;
     currentTarget.enabled = false;
     addItem('wind_key', 'Dây Cót Hộp Nhạc Bằng Đồng', 'Dùng để lên dây cót cho Hộp Nhạc trong phòng Bé Trang.');
-    showDialogue('Bố Sơn', 'Nhặt được Dây Cót Hộp Nhạc! Thứ này chắc chắn thuộc về phòng Bé Trang.');
+    showDialogue('Bố Sơn', 'Nhặt được Dây Cót Hộp Nhạc! Thứ này chắc chắn thuộc về phòng Bé Trang.', 5600, 'son_windkey');
     updateHUD();
     return;
   }
@@ -892,7 +892,7 @@ function triggerInteract() {
     currentTarget.enabled = false;
     state.truthIds.add('truth_1');
     addClue('t1', 'Mảnh Sự Thật #1: Hóa đơn & Lịch', 'Ngày 29/12/2026 — Hóa đơn sửa phanh xe bị bỏ dở. Sơn đã cố lái xe chở cả nhà về quê giữa đêm mưa bão dù kiệt sức.');
-    showDialogue('Bố Sơn', 'Tờ lịch ngày 29/12... "Xe chưa kịp thay má phanh, nhưng trời bão quá rồi..." Sao tay mình lại run thế này?');
+    showDialogue('Bố Sơn', 'Tờ lịch ngày 29/12... "Xe chưa kịp thay má phanh, nhưng trời bão quá rồi..." Sao tay mình lại run thế này?', 7200, 'son_truth_1');
     updateHUD();
     return;
   }
@@ -903,7 +903,7 @@ function triggerInteract() {
     currentTarget.enabled = false;
     state.truthIds.add('truth_2');
     addClue('t2', 'Mảnh Sự Thật #2: Bức vẽ của Trang', 'Bức tranh vẽ chiếc xe lao khỏi dải phân cách lúc 00:15, xung quanh có ánh đèn cấp cứu đỏ xanh.');
-    showDialogue('Bố Sơn', 'Bức vẽ này... Không phải quái vật. Đó là ánh đèn xe cấp cứu lúc 00:15 đêm bão...');
+    showDialogue('Bố Sơn', 'Bức vẽ này... Không phải quái vật. Đó là ánh đèn xe cấp cứu lúc 00:15 đêm bão...', 6400, 'son_truth_2');
     updateHUD();
     return;
   }
@@ -914,7 +914,7 @@ function triggerInteract() {
     currentTarget.enabled = false;
     state.truthIds.add('truth_3');
     addClue('t3', 'Mảnh Sự Thật #3: Bản tin tai nạn', 'Vụ tai nạn lúc 00:15: Người cha tên Sơn hôn mê sâu, còn vợ Toàn và hai con Đăng, Trang đã bình an ở phòng hồi sức, đang gọi anh tỉnh lại.');
-    showDialogue('Bố Sơn', 'Trời ơi... Toàn, Đăng và Trang đang gọi mình ở ngoài thế giới thực... Ngôi nhà tối này là nỗi ân hận giam cầm chính mình!');
+    showDialogue('Bố Sơn', 'Trời ơi... Toàn, Đăng và Trang đang gọi mình ở ngoài thế giới thực... Ngôi nhà tối này là nỗi ân hận giam cầm chính mình!', 7800, 'son_truth_3');
     updateHUD();
     return;
   }
@@ -922,11 +922,14 @@ function triggerInteract() {
   // INSPECT PROPS
   if (id === 'painting_family') {
     sound.playClick(550);
+    const isUV = state.uvMode && state.flashlightOn;
     showDialogue(
       'Bố Sơn',
-      state.uvMode && state.flashlightOn
+      isUV
         ? 'Dưới tia UV, ngày sinh cả nhà hiện rõ: Mẹ Toàn 01/10/1980 • Trang 09/08/2005 • Đăng 20/09/2005! Mã cửa phòng Trang là 090805!'
-        : 'Bức tranh gia đình vẽ 4 người. Trên góc có chữ mờ: "Bật Đèn UV [Q] để thấy ngày sinh bí mật".'
+        : 'Bức tranh gia đình vẽ 4 người. Trên góc có chữ mờ: "Bật Đèn UV [Q] để thấy ngày sinh bí mật".',
+      7500,
+      isUV ? 'son_painting_uv' : 'son_painting_normal'
     );
     return;
   }
@@ -934,20 +937,20 @@ function triggerInteract() {
   if (id === 'mirror_truth') {
     sound.playStinger();
     state.dreadBoost = 2.5;
-    showDialogue('Gương Ký Ức', 'Trong gương không phản chiếu ngôi nhà... mà là ánh đèn bệnh viện mờ ảo và tiếng máy đo nhịp tim.');
+    showDialogue('Gương Ký Ức', 'Trong gương không phản chiếu ngôi nhà... mà là ánh đèn bệnh viện mờ ảo và tiếng máy đo nhịp tim.', 6500, 'doctor_mirror', 'phone');
     return;
   }
 
   if (id === 'real_family_photo') {
     sound.playUnlock();
-    showDialogue('Bố Sơn', 'Bức ảnh cả nhà mình cười rạng rỡ bên nhau... Toàn, Đăng, Trang — bằng mọi giá anh sẽ đưa cả nhà trở về khoảnh khắc này!');
+    showDialogue('Bố Sơn', 'Bức ảnh cả nhà mình cười rạng rỡ bên nhau... Toàn, Đăng, Trang — bằng mọi giá anh sẽ đưa cả nhà trở về khoảnh khắc này!', 7200, 'son_real_photo');
     return;
   }
 
   if (id === 'clock_hall') {
     sound.playClick(410);
     addClue('clock', 'Đồng hồ quả lắc dừng ở 00:15', 'Kim đồng hồ hành lang chết đứng ở 00:15 — đúng khoảnh khắc mất điện.');
-    showDialogue('Bố Sơn', 'Đồng hồ quả lắc chết đứng ở đúng 00:15. Con số này chắc chắn dùng cho ổ khóa phòng Đăng.');
+    showDialogue('Bố Sơn', 'Đồng hồ quả lắc chết đứng ở đúng 00:15. Con số này chắc chắn dùng cho ổ khóa phòng Đăng.', 6200, 'son_clock');
     return;
   }
 
@@ -955,7 +958,7 @@ function triggerInteract() {
     sound.playPhonePickup();
     state.events.phoneRinging = false;
     state.events.phoneAnswered = true;
-    showDialogue('Đầu dây bên kia (Tiếng máy đo nhịp tim & bác sĩ)', '...Tít... tít... Anh Sơn... vợ và hai cháu đang nắm tay anh... hãy mở cửa bước ra khỏi bóng tối đi...');
+    showDialogue('Đầu dây bên kia (Tiếng máy đo nhịp tim & bác sĩ)', '...Tít... tít... Anh Sơn... vợ và hai cháu đang nắm tay anh... hãy mở cửa bước ra khỏi bóng tối đi...', 7500, 'doctor_phone', 'phone');
     return;
   }
 }
@@ -1038,7 +1041,7 @@ function showFinalResult(isTrueEnding) {
       <p>Cánh cửa bật mở trong ánh nắng sớm rực rỡ. Mùi hương trầm và bóng tối ngôi nhà tan biến, nhường chỗ cho tiếng thở phào và nụ cười hạnh phúc khi cả 4 thành viên gia đình đoàn tụ bên nhau.</p>
       <p style="color:#58d68d;"><strong>Chúc mừng! Bố Sơn đã giải cứu trọn vẹn Mẹ Toàn, Đăng và Trang!</strong></p>
     `;
-    sound.speak('Mẹ Toàn', 'Chúc mừng cả nhà đã vượt qua cơn ác mộng. Bố Sơn, Đăng và Trang bình an bên nhau rồi.');
+    sound.playVoiceClip('ending_true', 'normal', 'Mẹ Toàn', 'Chúc mừng cả nhà đã vượt qua cơn ác mộng. Bố Sơn, Đăng và Trang đã bình an bên nhau rồi.');
   } else {
     sound.playStinger();
     tag.textContent = 'PSYCHOLOGICAL ENDING (2/2)';
@@ -1048,7 +1051,7 @@ function showFinalResult(isTrueEnding) {
       <p>Tiếng sấm rền vang, ánh đèn vụt tắt, và chiếc đồng hồ quả lắc lại tích tắc quay ngược về đúng <strong>00:00</strong>. Ký ức chưa được tha thứ sẽ mãi giữ bạn ở lại...</p>
       <p style="color:#f2b866;"><em>Gợi ý: Hãy thử tìm đủ 3 Mảnh Sự Thật (ở Khu Bếp, Phòng Bé Trang, Phòng Anh Đăng) để mở khóa True Ending!</em></p>
     `;
-    sound.speak('Bố Sơn', 'Không... Cánh cửa lại dẫn về đúng sảnh chính lúc không giờ.');
+    sound.playVoiceClip('ending_loop', 'normal', 'Bố Sơn', 'Không... Cánh cửa lại dẫn về đúng sảnh chính lúc không giờ.');
   }
 }
 
@@ -1106,6 +1109,14 @@ function animate(now) {
     }
   }
   world.dustPoints.rotation.y = elapsed * 0.012;
+
+  // Animate wardrobe double doors opening when Trang's music box is solved
+  if (world.wardrobeDoorL && world.wardrobeDoorR) {
+    const targetL = state.musicBoxSolved ? Math.PI * 0.52 : 0;
+    const targetR = state.musicBoxSolved ? -Math.PI * 0.52 : 0;
+    world.wardrobeDoorL.rotation.y += (targetL - world.wardrobeDoorL.rotation.y) * Math.min(1, dt * 5);
+    world.wardrobeDoorR.rotation.y += (targetR - world.wardrobeDoorR.rotation.y) * Math.min(1, dt * 5);
+  }
 
   // Animate doors opening smoothly
   for (const d of Object.values(world.doors)) {
@@ -1173,16 +1184,16 @@ function animate(now) {
       roomIndicator.textContent = room;
       if (!visitedRooms.has(room)) {
         visitedRooms.add(room);
-        const roomLines = {
-          'Khu Bếp & Cầu Dao': 'Đây là khu bếp. Phía tây có bảng cầu dao điện, trên kệ còn có thể có đồ của Trang.',
-          'Phòng Bé Trang': 'Phòng của Trang đây rồi... Nghe như có tiếng gõ từ trong tủ gỗ.',
-          'Hành Lang Chính': 'Hành lang dài và lạnh quá... Chiếc đồng hồ quả lắc đứng ở không giờ mười lăm.',
-          'Phòng Học Anh Đăng': 'Phòng của Đăng! Bật tia UV xem thằng bé có để lại lời nhắn nào trên tường không.',
-          'Phòng Thờ Gia Tiên': 'Mùi hương trầm từ bàn thờ... Cần sắp xếp bốn kỷ vật theo đúng dòng thời gian.',
-          'Phòng Ngủ Mẹ Toàn': 'Mẹ Toàn đang ở phía sau vách kính kia! Trên tủ đầu giường có chiếc đài radio cũ.',
+        const roomVoiceIds = {
+          'Khu Bếp & Cầu Dao': ['son_room_kitchen', 'Đây là khu bếp. Phía tây có bảng cầu dao điện, trên kệ còn có thể có đồ của Trang.'],
+          'Phòng Bé Trang': ['son_room_trang', 'Phòng của Trang đây rồi... Nghe như có tiếng gõ từ trong tủ gỗ.'],
+          'Hành Lang Chính': ['son_room_corridor', 'Hành lang dài và lạnh quá... Chiếc đồng hồ quả lắc đứng ở không giờ mười lăm.'],
+          'Phòng Học Anh Đăng': ['son_room_dang', 'Phòng của Đăng! Bật tia UV xem thằng bé có để lại lời nhắn nào trên tường không.'],
+          'Phòng Thờ Gia Tiên': ['son_room_altar', 'Mùi hương trầm từ bàn thờ... Cần sắp xếp bốn kỷ vật theo đúng dòng thời gian.'],
+          'Phòng Ngủ Mẹ Toàn': ['son_room_master', 'Mẹ Toàn đang ở phía sau vách kính kia! Trên tủ đầu giường có chiếc đài radio cũ.'],
         };
-        if (roomLines[room]) {
-          showDialogue('Bố Sơn', roomLines[room], 5200);
+        if (roomVoiceIds[room]) {
+          showDialogue('Bố Sơn', roomVoiceIds[room][1], 5200, roomVoiceIds[room][0]);
         }
       }
     }
@@ -1193,7 +1204,7 @@ function animate(now) {
       world.shadowGroup.visible = true;
       sound.playStinger();
       state.dreadBoost = 2.6;
-      showDialogue('Bố Sơn', 'Khoan đã... Có ai đang đứng ở cuối hành lang kia?!');
+      showDialogue('Bố Sơn', 'Khoan đã... Có ai đang đứng ở cuối hành lang kia?!', 5200, 'son_shadow_appear');
     }
 
     if (world.shadowGroup.visible && !state.events.shadowDissolved) {
@@ -1204,14 +1215,14 @@ function animate(now) {
           world.shadowGroup.visible = false;
         }, 420);
         sound.playClick(200);
-        showDialogue('Bố Sơn', 'Nó biến mất ngay khi ánh đèn chạm tới... Nhưng dáng hình ấy giống hệt mình.');
+        showDialogue('Bố Sơn', 'Nó biến mất ngay khi ánh đèn chạm tới... Nhưng dáng hình ấy giống hệt mình.', 5600, 'son_shadow_vanish');
       }
     }
 
     if (!state.events.phoneAnswered && !state.events.phoneRinging && state.powerOn && player.pos.z < -4.2) {
       state.events.phoneRinging = true;
       sound.playPhoneRing();
-      showDialogue('Bố Sơn', 'Điện thoại bàn đang reo giữa đêm mất điện... Hãy lại gần nhấc máy nghe thử.');
+      showDialogue('Bố Sơn', 'Điện thoại bàn đang reo giữa đêm mất điện... Hãy lại gần nhấc máy nghe thử.', 5800, 'son_phone_ring');
     }
     if (state.events.phoneRinging) {
       phoneRingAccum += dt;
@@ -1340,9 +1351,30 @@ document.getElementById('btn-start').onclick = () => {
   showDialogue(
     'Bố Sơn',
     '00:00 rồi... Toàn, Đăng, Trang đâu cả rồi?! Phía Đông có tiếng khóc của Trang, trên tường Sảnh còn có bức tranh gia đình...',
-    7500
+    7500,
+    'son_intro'
   );
+  checkOrientationOverlay();
 };
+
+let skipRotatePrompt = false;
+const rotateOverlay = document.getElementById('rotate-overlay');
+const btnSkipRotate = document.getElementById('btn-skip-rotate');
+function checkOrientationOverlay() {
+  if (!rotateOverlay || !isTouchDevice || !state.started || state.gameEnded || skipRotatePrompt) {
+    rotateOverlay?.classList.add('hidden');
+    return;
+  }
+  const isPortrait = window.innerHeight > window.innerWidth;
+  rotateOverlay.classList.toggle('hidden', !isPortrait);
+}
+if (btnSkipRotate) {
+  btnSkipRotate.onclick = () => {
+    skipRotatePrompt = true;
+    rotateOverlay?.classList.add('hidden');
+  };
+}
+window.addEventListener('orientationchange', () => setTimeout(checkOrientationOverlay, 120));
 
 document.getElementById('btn-resume').onclick = () => {
   sound.resumeIfNeeded();
@@ -1356,6 +1388,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  checkOrientationOverlay();
 });
 
 updateHUD();

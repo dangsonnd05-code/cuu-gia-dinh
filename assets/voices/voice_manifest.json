@@ -1,0 +1,192 @@
+{
+  "son_intro": {
+    "file": "son_intro.mp3",
+    "role": "son",
+    "source": "edge_male"
+  },
+  "trang_door_open": {
+    "file": "trang_door_open.mp3",
+    "role": "trang",
+    "source": "gtts"
+  },
+  "trang_wardrobe_locked": {
+    "file": "trang_wardrobe_locked.mp3",
+    "role": "trang",
+    "source": "gtts"
+  },
+  "trang_musicbox_open": {
+    "file": "trang_musicbox_open.mp3",
+    "role": "trang",
+    "source": "gtts"
+  },
+  "trang_rescued": {
+    "file": "trang_rescued.mp3",
+    "role": "trang",
+    "source": "gtts"
+  },
+  "dang_door_open": {
+    "file": "dang_door_open.mp3",
+    "role": "dang",
+    "source": "gtts"
+  },
+  "dang_rescued": {
+    "file": "dang_rescued.mp3",
+    "role": "dang",
+    "source": "gtts"
+  },
+  "toan_barrier": {
+    "file": "toan_barrier.mp3",
+    "role": "toan",
+    "source": "gtts"
+  },
+  "toan_radio": {
+    "file": "toan_radio.mp3",
+    "role": "toan",
+    "source": "gtts"
+  },
+  "toan_glass_shatter": {
+    "file": "toan_glass_shatter.mp3",
+    "role": "toan",
+    "source": "gtts"
+  },
+  "toan_rescued": {
+    "file": "toan_rescued.mp3",
+    "role": "toan",
+    "source": "gtts"
+  },
+  "ending_true": {
+    "file": "ending_true.mp3",
+    "role": "toan",
+    "source": "gtts"
+  },
+  "ending_loop": {
+    "file": "ending_loop.mp3",
+    "role": "son",
+    "source": "edge_male"
+  },
+  "doctor_phone": {
+    "file": "doctor_phone.mp3",
+    "role": "doctor",
+    "source": "gtts"
+  },
+  "doctor_mirror": {
+    "file": "doctor_mirror.mp3",
+    "role": "doctor",
+    "source": "gtts"
+  },
+  "son_room_kitchen": {
+    "file": "son_room_kitchen.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_room_trang": {
+    "file": "son_room_trang.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_room_corridor": {
+    "file": "son_room_corridor.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_room_dang": {
+    "file": "son_room_dang.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_room_altar": {
+    "file": "son_room_altar.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_room_master": {
+    "file": "son_room_master.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_door_kitchen": {
+    "file": "son_door_kitchen.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_door_master_locked": {
+    "file": "son_door_master_locked.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_door_master_open": {
+    "file": "son_door_master_open.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_exit_locked": {
+    "file": "son_exit_locked.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_power_on": {
+    "file": "son_power_on.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_musicbox_playing": {
+    "file": "son_musicbox_playing.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_windkey": {
+    "file": "son_windkey.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_truth_1": {
+    "file": "son_truth_1.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_truth_2": {
+    "file": "son_truth_2.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_truth_3": {
+    "file": "son_truth_3.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_painting_uv": {
+    "file": "son_painting_uv.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_painting_normal": {
+    "file": "son_painting_normal.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_real_photo": {
+    "file": "son_real_photo.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_clock": {
+    "file": "son_clock.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_shadow_appear": {
+    "file": "son_shadow_appear.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_shadow_vanish": {
+    "file": "son_shadow_vanish.mp3",
+    "role": "son",
+    "source": "gtts"
+  },
+  "son_phone_ring": {
+    "file": "son_phone_ring.mp3",
+    "role": "son",
+    "source": "gtts"
+  }
+}

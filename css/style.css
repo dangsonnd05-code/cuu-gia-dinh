@@ -1397,3 +1397,38 @@ body.is-touch #bottom-bar {
     display: none;
   }
 }
+
+/* Landscape Prompt Overlay on Portrait Phones */
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(5, 6, 10, 0.94);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.rotate-card {
+  max-width: 340px;
+  background: #10131c;
+  border: 1px solid rgba(242, 184, 102, 0.4);
+  border-radius: 14px;
+  padding: 24px 20px;
+}
+
+.rotate-card h2 {
+  color: var(--accent-amber);
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.rotate-card p {
+  font-size: 13.5px;
+  color: #dce0ea;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}

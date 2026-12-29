@@ -10,6 +10,41 @@ class SoundEngine {
     this.initialized = false;
     this.voiceEnabled = true;
     this.viVoice = null;
+    this.voiceManifest = null;
+    this.voiceBuffers = {};
+    this.voiceRawBuffers = {};
+    this.currentVoiceSource = null;
+    this._preloadVoiceAssets();
+  }
+
+  _preloadVoiceAssets() {
+    fetch('assets/voices/voice_manifest.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((manifest) => {
+        if (!manifest) return;
+        this.voiceManifest = manifest;
+        const files = [...new Set(Object.values(manifest).map((m) => m.file))];
+        files.forEach((file) => {
+          fetch(`assets/voices/${file}`)
+            .then((r) => (r.ok ? r.arrayBuffer() : null))
+            .then((ab) => {
+              if (!ab) return;
+              this.voiceRawBuffers[file] = ab;
+              if (this.ctx) this._decodeVoiceFile(file, ab);
+            })
+            .catch(() => {});
+        });
+      })
+      .catch(() => {});
+  }
+
+  _decodeVoiceFile(file, arrayBuffer) {
+    if (!this.ctx || this.voiceBuffers[file]) return;
+    this.ctx.decodeAudioData(arrayBuffer.slice(0))
+      .then((decoded) => {
+        this.voiceBuffers[file] = decoded;
+      })
+      .catch(() => {});
   }
 
   _pickVietnameseVoice() {
@@ -38,12 +73,97 @@ class SoundEngine {
   }
 
   stopSpeak() {
+    if (this.currentVoiceSource) {
+      try {
+        this.currentVoiceSource.stop();
+      } catch {
+        // Ignore
+      }
+      this.currentVoiceSource = null;
+    }
     if ('speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
       } catch {
         // Ignore
       }
+    }
+  }
+
+  playVoiceClip(voiceId, filterMode = 'normal', fallbackSpeaker = '', fallbackText = '') {
+    if (!this.voiceEnabled) return;
+    this.stopSpeak();
+    const meta = this.voiceManifest && voiceId ? this.voiceManifest[voiceId] : null;
+    const buf = meta ? this.voiceBuffers[meta.file] : null;
+
+    if (this.ctx && meta && buf) {
+      try {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+
+        // Distinct per-character vocal timbre & EQ depending on voice source
+        const isEdgeMale = meta.source === 'edge_male';
+        const roleRates = isEdgeMale
+          ? { son: 0.94, dang: 1.11, doctor: 0.89 }
+          : { son: 0.84, dang: 0.92, doctor: 0.82, toan: 0.97, trang: 1.12 };
+        src.playbackRate.value = roleRates[meta.role] || 1.0;
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = filterMode === 'normal' ? 1.18 : 1.75;
+
+        let tail = src;
+        if (!isEdgeMale && (meta.role === 'son' || meta.role === 'dang')) {
+          const lowBoost = this.ctx.createBiquadFilter();
+          lowBoost.type = 'lowshelf';
+          lowBoost.frequency.value = 210;
+          lowBoost.gain.value = meta.role === 'son' ? 7 : 4;
+          tail.connect(lowBoost);
+          tail = lowBoost;
+        } else if (meta.role === 'trang') {
+          const highBoost = this.ctx.createBiquadFilter();
+          highBoost.type = 'highshelf';
+          highBoost.frequency.value = 2200;
+          highBoost.gain.value = 4;
+          tail.connect(highBoost);
+          tail = highBoost;
+        }
+
+        if (filterMode === 'phone' || filterMode === 'radio') {
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = filterMode === 'phone' ? 1450 : 1220;
+          bp.Q.value = filterMode === 'phone' ? 1.7 : 1.4;
+          tail.connect(bp);
+          bp.connect(gain);
+        } else {
+          tail.connect(gain);
+        }
+        gain.connect(this.master);
+        if (typeof meta.start === 'number' && typeof meta.duration === 'number') {
+          src.start(0, meta.start, meta.duration);
+        } else {
+          src.start(0);
+        }
+        this.currentVoiceSource = src;
+        return;
+      } catch {
+        // Fall through to backup
+      }
+    }
+
+    // If raw audio hasn't finished decoding yet on very first click, retry briefly before TTS fallback
+    if (this.ctx && meta && !buf && this.voiceRawBuffers[meta.file]) {
+      this._decodeVoiceFile(meta.file, this.voiceRawBuffers[meta.file]);
+      setTimeout(() => {
+        if (this.voiceBuffers[meta.file] && this.voiceEnabled) {
+          this.playVoiceClip(voiceId, filterMode, fallbackSpeaker, fallbackText);
+        }
+      }, 320);
+      return;
+    }
+
+    if (fallbackText) {
+      this.speak(fallbackSpeaker, fallbackText);
     }
   }
 
@@ -100,6 +220,9 @@ class SoundEngine {
 
     this._startAmbientRainAndDrone();
     this._setupUVHum();
+    Object.entries(this.voiceRawBuffers).forEach(([file, ab]) => {
+      this._decodeVoiceFile(file, ab);
+    });
     this.initialized = true;
   }
 

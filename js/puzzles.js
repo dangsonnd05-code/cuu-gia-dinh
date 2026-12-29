@@ -428,7 +428,7 @@ export function showRadioPuzzle(onTuned) {
           display.style.color = '#58d68d';
           msg.innerHTML = '<strong style="color:#58d68d;">[Giọng Mẹ Toàn trong trẻo]:</strong> "Anh Sơn... hãy xếp 4 mốc ký ức trên Bàn Thờ theo thứ tự: <em>01/10/1980 (Mẹ Toàn) → 09/08/2005 (Trang) → 20/09/2005 (Đăng) → 2026 (Đêm Bão)</em>, và nhập mật mã ngày sinh của em (011080)!"';
           setFeedback('Đã bắt trúng tần số 89.4 MHz! Ghi nhớ thứ tự & mật mã cho Bàn Thờ.', 'success');
-          sound.speak('Mẹ Toàn', 'Anh Sơn, hãy xếp bốn mốc ký ức trên bàn thờ theo thứ tự một tháng mười năm một nghìn chín trăm tám mươi, chín tháng tám năm hai nghìn không trăm lẻ năm, hai mươi tháng chín năm hai nghìn không trăm lẻ năm, rồi hai nghìn không trăm hai sáu, và nhập mật mã ngày sinh của em.');
+          sound.playVoiceClip('toan_radio', 'radio', 'Mẹ Toàn', 'Anh Sơn, hãy xếp bốn mốc ký ức trên bàn thờ theo thứ tự một tháng mười năm một nghìn chín trăm tám mươi, chín tháng tám năm hai nghìn không trăm lẻ năm, hai mươi tháng chín năm hai nghìn không trăm lẻ năm, rồi hai nghìn không trăm hai sáu, và nhập mật mã ngày sinh của em.');
           onTuned();
         } else if (dist < 1.0) {
           display.style.color = '#f2b866';

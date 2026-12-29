@@ -237,3 +237,117 @@ export function createSignTexture(title, sub = '') {
   }
   return new THREE.CanvasTexture(c);
 }
+
+export function createCarpetTexture() {
+  const { c, ctx } = makeCanvas(512, 512);
+  ctx.fillStyle = '#4e161d';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Outer gold border
+  ctx.strokeStyle = '#b98b44';
+  ctx.lineWidth = 18;
+  ctx.strokeRect(20, 20, 472, 472);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(42, 42, 428, 428);
+
+  // Subtle woven diamond motif
+  ctx.strokeStyle = 'rgba(210, 165, 92, 0.24)';
+  ctx.lineWidth = 2;
+  for (let y = 64; y < 448; y += 64) {
+    for (let x = 64; x < 448; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x + 32, y);
+      ctx.lineTo(x + 64, y + 32);
+      ctx.lineTo(x + 32, y + 64);
+      ctx.lineTo(x, y + 32);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+export function createWindowTexture() {
+  const { c, ctx } = makeCanvas(256, 384);
+  const grad = ctx.createLinearGradient(0, 0, 0, 384);
+  grad.addColorStop(0, '#0c1829');
+  grad.addColorStop(1, '#182b42');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 384);
+
+  // Rain streaks on glass
+  ctx.strokeStyle = 'rgba(170, 210, 255, 0.25)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 45; i++) {
+    const rx = Math.random() * 256;
+    const ry = Math.random() * 360;
+    ctx.beginPath();
+    ctx.moveTo(rx, ry);
+    ctx.lineTo(rx - 4, ry + 18 + Math.random() * 22);
+    ctx.stroke();
+  }
+
+  // Wooden window frame & mullions
+  ctx.strokeStyle = '#2a1a10';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(8, 8, 240, 368);
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(128, 0);
+  ctx.lineTo(128, 384);
+  ctx.moveTo(0, 192);
+  ctx.lineTo(256, 192);
+  ctx.stroke();
+  return new THREE.CanvasTexture(c);
+}
+
+export function createStarMapTexture() {
+  const { c, ctx } = makeCanvas(512, 320);
+  ctx.fillStyle = '#09152b';
+  ctx.fillRect(0, 0, 512, 320);
+  ctx.strokeStyle = '#4e77b3';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 496, 304);
+
+  // Constellation stars & lines
+  const pts = [[90, 90], [160, 140], [230, 110], [310, 175], [390, 105], [430, 210], [180, 230]];
+  ctx.strokeStyle = 'rgba(125, 195, 255, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.stroke();
+
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fillRect(Math.random() * 490 + 10, Math.random() * 295 + 10, 2, 2);
+  }
+  pts.forEach(([x, y]) => {
+    ctx.fillStyle = '#ffe599';
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = '#9ec7ff';
+  ctx.font = 'bold 20px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('BẢN ĐỒ CHÒM SAO — ĐĂNG', 256, 286);
+  return new THREE.CanvasTexture(c);
+}
+
+export function createScrollTexture(lines) {
+  const { c, ctx } = makeCanvas(160, 420);
+  ctx.fillStyle = '#751b1b';
+  ctx.fillRect(0, 0, 160, 420);
+  ctx.strokeStyle = '#d4a64a';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, 144, 404);
+
+  ctx.fillStyle = '#f7d87c';
+  ctx.font = 'bold 28px Georgia';
+  ctx.textAlign = 'center';
+  lines.forEach((ch, idx) => {
+    ctx.fillText(ch, 80, 95 + idx * 78);
+  });
+  return new THREE.CanvasTexture(c);
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cuu-gia-dinh-v1.3.0';
+const CACHE_NAME = 'cuu-gia-dinh-v1.4.0';
 
 const CORE_ASSETS = [
   './',

@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "updatedAt": "2026-12-29",
-  "notes": "Thêm lồng tiếng giọng nói cho mọi hội thoại & phòng, tối ưu chế độ ngang điện thoại và nút văn bản gọn sạch."
+  "notes": "38 file giọng đọc riêng từng nhân vật (Web Audio EQ + cao độ riêng), chi tiết nhà 3D chân thực và chế độ xoay ngang điện thoại."
 }

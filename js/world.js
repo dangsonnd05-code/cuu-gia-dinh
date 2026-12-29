@@ -8,6 +8,10 @@ import {
   createUVWallMessageTexture,
   createClockTexture,
   createSignTexture,
+  createCarpetTexture,
+  createWindowTexture,
+  createStarMapTexture,
+  createScrollTexture,
 } from './textures.js';
 
 export function buildWorld(scene) {
@@ -25,6 +29,9 @@ export function buildWorld(scene) {
   const woodTex = createWoodFloorTexture();
   const wallTex = createAgedWallTexture();
   const tileTex = createKitchenTileTexture();
+  const carpetTex = createCarpetTexture();
+  const windowTex = createWindowTexture();
+  const starMapTex = createStarMapTexture();
 
   const wallMat = new THREE.MeshStandardMaterial({
     map: wallTex,
@@ -74,7 +81,61 @@ export function buildWorld(scene) {
     const d = isHorizontal ? wallThick : len;
 
     addBox(w, wallHeight, d, cx, wallHeight / 2, cz, wallMat, true, true);
+    // Baseboard trim
+    addBox(w + 0.03, 0.14, d + 0.03, cx, 0.07, cz, darkWoodMat, false, true);
     addCollider(cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2);
+  }
+
+  function addWindow(x, y, z, rotY) {
+    const win = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 1.9),
+      new THREE.MeshBasicMaterial({ map: windowTex })
+    );
+    win.position.set(x, y, z);
+    win.rotation.y = rotY;
+    scene.add(win);
+    const dir = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
+    const moon = new THREE.PointLight(0x527eb8, 0.35, 5.2);
+    moon.position.set(x + dir.x * 0.6, y, z + dir.z * 0.6);
+    scene.add(moon);
+  }
+
+  function addChair(x, z, rotY = 0) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.46), darkWoodMat);
+    seat.position.y = 0.46;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.06), darkWoodMat);
+    back.position.set(0, 0.74, -0.2);
+    g.add(seat, back);
+    [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.46, 0.06), darkWoodMat);
+      leg.position.set(lx, 0.23, lz);
+      g.add(leg);
+    });
+    scene.add(g);
+  }
+
+  function addBookshelf(x, z, rotY = 0) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.1, 0.38), darkWoodMat);
+    frame.position.y = 1.05;
+    g.add(frame);
+    const bookColors = [0x8c2d2d, 0x2f5a78, 0x4b6e3f, 0xa87b32, 0x6b456b];
+    [0.55, 1.05, 1.55].forEach((sy) => {
+      for (let i = 0; i < 7; i++) {
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(0.11, 0.26 + (i % 3) * 0.04, 0.24),
+          new THREE.MeshStandardMaterial({ color: bookColors[(i + Math.round(sy * 3)) % bookColors.length], roughness: 0.8 })
+        );
+        b.position.set(-0.48 + i * 0.15, sy, 0.12);
+        g.add(b);
+      }
+    });
+    scene.add(g);
   }
 
   function addFloor(x1, z1, x2, z2, mat) {
@@ -501,8 +562,29 @@ export function buildWorld(scene) {
   // =========================================================
   // 4. FOYER PROPS, PAINTING & MIRROR
   // =========================================================
-  // Ornate Foyer Rug
-  addBox(4.2, 0.02, 4.6, 0, 0.01, 6.2, new THREE.MeshStandardMaterial({ color: 0x5c1f24, roughness: 0.95 }));
+  // Ornate Foyer Rug + Tea Table + Teapot + Sofa + Potted Plant + Ceiling Beams
+  addBox(4.2, 0.02, 4.6, 0, 0.01, 6.2, new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.92 }));
+  addBox(4.2, 0.14, 0.22, 0, wallHeight - 0.07, 4.0, darkWoodMat);
+  addBox(4.2, 0.14, 0.22, 0, wallHeight - 0.07, 8.0, darkWoodMat);
+
+  addBox(0.85, 0.42, 1.9, -3.35, 0.21, 3.2, darkWoodMat);
+  addBox(0.16, 0.55, 1.9, -3.72, 0.65, 3.2, darkWoodMat);
+  addCollider(-3.85, -2.9, 2.25, 4.15);
+  addBox(0.7, 0.46, 1.1, -2.3, 0.23, 3.2, darkWoodMat);
+  addCollider(-2.65, -1.95, 2.65, 3.75);
+  const teapot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 10, 10),
+    new THREE.MeshStandardMaterial({ color: 0xded9ce, roughness: 0.3 })
+  );
+  teapot.position.set(-2.3, 0.54, 3.1);
+  scene.add(teapot);
+
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.42, 10), new THREE.MeshStandardMaterial({ color: 0x6b3a24 }));
+  pot.position.set(3.25, 0.21, 2.75);
+  const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 1), new THREE.MeshStandardMaterial({ color: 0x1e4a2b, roughness: 0.85 }));
+  foliage.position.set(3.25, 0.85, 2.75);
+  scene.add(pot, foliage);
+  addCollider(2.95, 3.55, 2.45, 3.05);
 
   // Family Painting on Foyer East Wall (X = 3.86, Z = 8.0)
   const paintingMesh = new THREE.Mesh(
@@ -561,6 +643,19 @@ export function buildWorld(scene) {
     type: 'pickup_truth',
     range: 2.6,
   });
+
+  // Kitchen Chairs, Bowls, Refrigerator & Gas Stove
+  addChair(-8.2, 2.2, 0);
+  addChair(-8.2, 4.2, Math.PI);
+  addChair(-6.7, 3.2, -Math.PI / 2);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.07, 0.07, 12), new THREE.MeshStandardMaterial({ color: 0xe6e2d8 }));
+  bowl.position.set(-7.6, 0.87, 3.1);
+  scene.add(bowl);
+
+  addBox(0.95, 2.15, 0.9, -12.35, 1.075, 8.2, new THREE.MeshStandardMaterial({ color: 0x626b73, metalness: 0.45, roughness: 0.35 }));
+  addCollider(-12.85, -11.85, 7.75, 8.7);
+  addBox(1.1, 0.12, 0.68, -9.2, 0.95, 8.4, new THREE.MeshStandardMaterial({ color: 0x191c20, metalness: 0.6 }));
+  addWindow(-12.86, 1.75, 4.8, Math.PI / 2);
 
   // Kitchen Counter (South wall)
   addBox(4.8, 0.92, 0.9, -9.8, 0.46, 8.4, new THREE.MeshStandardMaterial({ color: 0x3b3d3e, roughness: 0.7 }));
@@ -628,17 +723,35 @@ export function buildWorld(scene) {
     range: 2.6,
   });
 
-  // Wooden Wardrobe hiding Trang
-  const wardrobe = addBox(1.1, 2.35, 1.6, 12.2, 1.175, 6.2, new THREE.MeshStandardMaterial({ color: 0x422a1b, roughness: 0.7 }));
+  // Wooden Wardrobe hiding Trang (with double doors that swing open!)
+  addBox(1.1, 2.35, 1.6, 12.2, 1.175, 6.2, new THREE.MeshStandardMaterial({ color: 0x422a1b, roughness: 0.7 }));
+  const wardrobeDoorL = new THREE.Group();
+  wardrobeDoorL.position.set(11.62, 0, 5.42);
+  const wPanelL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.25, 0.76), darkWoodMat);
+  wPanelL.position.set(0, 1.17, 0.38);
+  wardrobeDoorL.add(wPanelL);
+  const wardrobeDoorR = new THREE.Group();
+  wardrobeDoorR.position.set(11.62, 0, 6.98);
+  const wPanelR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.25, 0.76), darkWoodMat);
+  wPanelR.position.set(0, 1.17, -0.38);
+  wardrobeDoorR.add(wPanelR);
+  scene.add(wardrobeDoorL, wardrobeDoorR);
+
   addCollider(11.6, 12.8, 5.4, 7.0);
   interactables.push({
     id: 'wardrobe_trang',
-    mesh: wardrobe,
+    mesh: wardrobeDoorL,
     worldPos: new THREE.Vector3(12.2, 1.2, 6.2),
     label: '[E] Tủ Gỗ Bị Khóa (Có tiếng khóc bên trong...)',
     type: 'npc_wardrobe',
     range: 2.8,
   });
+
+  // Extra Trang Room Details: Bookshelf, Chair, Window
+  addBookshelf(5.2, 9.5, Math.PI);
+  addCollider(4.4, 6.0, 9.25, 9.75);
+  addChair(7.6, 2.8, Math.PI);
+  addWindow(12.86, 1.75, 3.8, -Math.PI / 2);
 
   // Truth Fragment #2 on Trang's Easel Table
   addBox(1.1, 0.75, 0.75, 9.2, 0.375, 8.9, darkWoodMat);
@@ -663,6 +776,9 @@ export function buildWorld(scene) {
   // =========================================================
   // 7. CENTRAL CORRIDOR & PSYCHOLOGICAL PROPS
   // =========================================================
+  // Hallway Runner Carpet
+  addBox(1.5, 0.02, 11.4, 0, 0.01, -4.0, new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.92 }));
+
   // Framed Character Portraits in Corridor & Altar Room
   const texLoader = new THREE.TextureLoader();
   function addFramedPortrait(imgPath, x, y, z, rotY) {
@@ -766,6 +882,27 @@ export function buildWorld(scene) {
     range: 2.6,
   });
 
+  // Extra Dang Study Details: Star Map Poster, Bookshelf, Chair, Spinning Globe & Window
+  const starPoster = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.38), new THREE.MeshBasicMaterial({ map: starMapTex }));
+  starPoster.position.set(12.85, 1.8, -4.2);
+  starPoster.rotation.y = -Math.PI / 2;
+  scene.add(starPoster);
+  addBookshelf(3.6, -9.5, 0);
+  addCollider(2.8, 4.4, -9.75, -9.25);
+  addChair(6.8, -3.1, Math.PI);
+  addWindow(12.86, 1.75, -7.8, -Math.PI / 2);
+  const globe = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0x3b6c94, metalness: 0.35, roughness: 0.5 })
+  );
+  globe.position.set(7.5, 1.02, -2.1);
+  scene.add(globe);
+  animatedObjects.push({
+    update: (t) => {
+      globe.rotation.y = t * 0.45;
+    },
+  });
+
   // Telescope near East wall
   const scopeStand = new THREE.Mesh(
     new THREE.ConeGeometry(0.35, 1.2, 8),
@@ -807,9 +944,24 @@ export function buildWorld(scene) {
     range: 2.6,
   });
 
-  // Ancestral Altar (West Altar Room X: -8.2)
+  // Ancestral Altar (West Altar Room X: -8.2) + Vietnamese Scrolls + Master Window & Pillows
   addBox(1.1, 1.15, 3.2, -8.2, 0.575, -14.0, new THREE.MeshStandardMaterial({ color: 0x3b1d12, roughness: 0.65 }));
+  addBox(0.55, 0.25, 2.2, -8.45, 1.275, -14.0, new THREE.MeshStandardMaterial({ color: 0x5c1919, roughness: 0.7 }));
   addCollider(-8.8, -7.6, -15.6, -12.4);
+
+  [-15.9, -12.1].forEach((sz, idx) => {
+    const scroll = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.56, 1.5),
+      new THREE.MeshStandardMaterial({ map: createScrollTexture(idx === 0 ? ['ĐỨC', 'LƯU', 'QUANG'] : ['GIA', 'HÒA', 'VẠN']) })
+    );
+    scroll.position.set(-8.85, 2.0, sz);
+    scroll.rotation.y = Math.PI / 2;
+    scene.add(scroll);
+  });
+
+  addWindow(6.86, 1.75, -16.0, -Math.PI / 2);
+  addBox(0.65, 0.16, 0.45, 1.0, 0.66, -17.2, new THREE.MeshStandardMaterial({ color: 0xe6dfd3 }));
+  addBox(0.65, 0.16, 0.45, 2.0, 0.66, -17.2, new THREE.MeshStandardMaterial({ color: 0xe6dfd3 }));
   // Glowing red incense sticks
   const incenseBowl = new THREE.Mesh(
     new THREE.CylinderGeometry(0.16, 0.12, 0.18, 12),
@@ -949,6 +1101,8 @@ export function buildWorld(scene) {
     dangBulb,
     masterBulb,
     dustPoints,
+    wardrobeDoorL,
+    wardrobeDoorR,
     getRoomName,
   };
 }
