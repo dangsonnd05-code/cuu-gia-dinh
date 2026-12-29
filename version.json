@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "updatedAt": "2026-12-29",
-  "notes": "38 file giọng đọc riêng từng nhân vật (Web Audio EQ + cao độ riêng), chi tiết nhà 3D chân thực và chế độ xoay ngang điện thoại."
+  "notes": "Chạm trực tiếp vào đồ vật 3D trên màn hình để tương tác, bỏ toàn bộ ô nút cồng kềnh."
 }

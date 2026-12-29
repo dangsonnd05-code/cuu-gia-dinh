@@ -215,12 +215,12 @@ const keys = {};
 const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 document.body.classList.toggle('is-touch', isTouchDevice);
 const touchControlsEl = document.getElementById('touch-controls');
-const touchInteractBtn = document.getElementById('touch-interact');
 const touchLightBtn = document.getElementById('touch-light');
 const touchUvBtn = document.getElementById('touch-uv');
 const touchVoiceBtn = document.getElementById('touch-voice');
 const touchMapBtn = document.getElementById('touch-map');
 const joyInput = { x: 0, y: 0 };
+const tapRaycaster = new THREE.Raycaster();
 const visitedRooms = new Set(['Sảnh Chính']);
 
 function requestLock() {
@@ -314,62 +314,81 @@ renderer.domElement.addEventListener('mousedown', (e) => {
   }
 });
 
-// Touch Controls: Virtual Joystick + Right-side Look + Action Buttons
+// Touch Controls: Invisible Floating Left-Thumb Move + Right-Drag Look + Tap-Anywhere-On-3D-Object
 (function setupTouchControls() {
-  const joyZone = document.getElementById('joystick-zone');
-  const joyStick = document.getElementById('joystick-stick');
+  const moveZone = document.getElementById('touch-move-zone');
   const lookZone = document.getElementById('touch-look-zone');
+  const joyFloat = document.getElementById('joystick-float');
+  const joyStick = document.getElementById('joystick-stick');
+
   let joyTouchId = null;
+  let joyOriginX = 0;
+  let joyOriginY = 0;
+  let joyStartTime = 0;
+  let joyMoved = false;
+
   let lookTouchId = null;
+  let lookStartX = 0;
+  let lookStartY = 0;
   let lookLastX = 0;
   let lookLastY = 0;
-  const maxR = 44;
+  let lookStartTime = 0;
+  let lookMoved = false;
+  const maxR = 42;
 
-  const updateJoystick = (clientX, clientY) => {
-    const rect = joyZone.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    if (dist > maxR) {
-      dx = (dx / dist) * maxR;
-      dy = (dy / dist) * maxR;
-    }
-    joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
-    joyInput.x = dx / maxR;
-    joyInput.y = dy / maxR;
-  };
-
-  if (joyZone) {
-    joyZone.addEventListener('touchstart', (e) => {
+  if (moveZone) {
+    moveZone.addEventListener('touchstart', (e) => {
       e.preventDefault();
       if (joyTouchId === null && e.changedTouches.length > 0) {
         const t = e.changedTouches[0];
         joyTouchId = t.identifier;
-        updateJoystick(t.clientX, t.clientY);
+        joyOriginX = t.clientX;
+        joyOriginY = t.clientY;
+        joyStartTime = performance.now();
+        joyMoved = false;
+        if (joyFloat) {
+          joyFloat.style.left = `${t.clientX}px`;
+          joyFloat.style.top = `${t.clientY}px`;
+          joyFloat.classList.remove('hidden');
+        }
+        if (joyStick) joyStick.style.transform = 'translate(0px, 0px)';
       }
     }, { passive: false });
 
-    joyZone.addEventListener('touchmove', (e) => {
+    moveZone.addEventListener('touchmove', (e) => {
       e.preventDefault();
       for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) updateJoystick(t.clientX, t.clientY);
+        if (t.identifier !== joyTouchId) continue;
+        let dx = t.clientX - joyOriginX;
+        let dy = t.clientY - joyOriginY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 10) joyMoved = true;
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        if (joyStick) joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyInput.x = dx / maxR;
+        joyInput.y = dy / maxR;
       }
     }, { passive: false });
 
-    const resetJoy = (e) => {
+    const endMove = (e) => {
       for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) {
-          joyTouchId = null;
-          joyInput.x = 0;
-          joyInput.y = 0;
-          joyStick.style.transform = 'translate(0px, 0px)';
+        if (t.identifier !== joyTouchId) continue;
+        const tapDur = performance.now() - joyStartTime;
+        if (!joyMoved && tapDur < 280) {
+          interactAtScreenPoint(t.clientX, t.clientY);
         }
+        joyTouchId = null;
+        joyInput.x = 0;
+        joyInput.y = 0;
+        if (joyFloat) joyFloat.classList.add('hidden');
+        if (joyStick) joyStick.style.transform = 'translate(0px, 0px)';
       }
     };
-    joyZone.addEventListener('touchend', resetJoy);
-    joyZone.addEventListener('touchcancel', resetJoy);
+    moveZone.addEventListener('touchend', endMove);
+    moveZone.addEventListener('touchcancel', endMove);
   }
 
   if (lookZone) {
@@ -378,29 +397,38 @@ renderer.domElement.addEventListener('mousedown', (e) => {
       if (lookTouchId === null && e.changedTouches.length > 0) {
         const t = e.changedTouches[0];
         lookTouchId = t.identifier;
-        lookLastX = t.clientX;
-        lookLastY = t.clientY;
+        lookStartX = lookLastX = t.clientX;
+        lookStartY = lookLastY = t.clientY;
+        lookStartTime = performance.now();
+        lookMoved = false;
       }
     }, { passive: false });
 
     lookZone.addEventListener('touchmove', (e) => {
       e.preventDefault();
       for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) {
-          const dx = t.clientX - lookLastX;
-          const dy = t.clientY - lookLastY;
-          lookLastX = t.clientX;
-          lookLastY = t.clientY;
-          player.yaw -= dx * 0.0052;
-          player.pitch -= dy * 0.0045;
-          player.pitch = Math.max(-Math.PI * 0.44, Math.min(Math.PI * 0.44, player.pitch));
+        if (t.identifier !== lookTouchId) continue;
+        const dx = t.clientX - lookLastX;
+        const dy = t.clientY - lookLastY;
+        if (Math.hypot(t.clientX - lookStartX, t.clientY - lookStartY) > 12) {
+          lookMoved = true;
         }
+        lookLastX = t.clientX;
+        lookLastY = t.clientY;
+        player.yaw -= dx * 0.0052;
+        player.pitch -= dy * 0.0045;
+        player.pitch = Math.max(-Math.PI * 0.44, Math.min(Math.PI * 0.44, player.pitch));
       }
     }, { passive: false });
 
     const endLook = (e) => {
       for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) lookTouchId = null;
+        if (t.identifier !== lookTouchId) continue;
+        const tapDur = performance.now() - lookStartTime;
+        if (!lookMoved && tapDur < 280) {
+          interactAtScreenPoint(t.clientX, t.clientY);
+        }
+        lookTouchId = null;
       }
     };
     lookZone.addEventListener('touchend', endLook);
@@ -433,9 +461,6 @@ renderer.domElement.addEventListener('mousedown', (e) => {
     touchMapBtn.onclick = () => {
       if (!state.activeModal) openJournal();
     };
-  }
-  if (touchInteractBtn) {
-    touchInteractBtn.onclick = () => triggerInteract();
   }
   interactPromptEl.onclick = () => triggerInteract();
   dialogueBox.onclick = () => {
@@ -676,9 +701,67 @@ function moveNpcToFoyer(npcKey, fx, fz) {
   npc.group.lookAt(0, 0, 10);
 }
 
-function triggerInteract() {
-  if (!currentTarget) return;
-  const id = currentTarget.id;
+function interactAtScreenPoint(clientX, clientY) {
+  if (!state.started || state.activeModal || state.gameEnded) return;
+  const ndc = new THREE.Vector2(
+    (clientX / window.innerWidth) * 2 - 1,
+    -(clientY / window.innerHeight) * 2 + 1
+  );
+  tapRaycaster.setFromCamera(ndc, camera);
+  const ray = tapRaycaster.ray;
+
+  // 1. Direct mesh intersection against active interactables
+  const activeItems = world.interactables.filter((i) => i.enabled !== false && i.mesh);
+  const hits = tapRaycaster.intersectObjects(activeItems.map((i) => i.mesh), true);
+  let tappedItem = null;
+  if (hits.length > 0) {
+    const hitObj = hits[0].object;
+    tappedItem = activeItems.find((item) => {
+      let cur = hitObj;
+      while (cur) {
+        if (cur === item.mesh) return true;
+        cur = cur.parent;
+      }
+      return false;
+    }) || null;
+  }
+
+  // 2. Generous finger-radius fallback along the tap ray
+  if (!tappedItem) {
+    let bestRayDist = Infinity;
+    for (const item of activeItems) {
+      const distPlayer = player.pos.distanceTo(item.worldPos);
+      if (distPlayer > item.range + 2.5) continue;
+      const toItem = item.worldPos.clone().sub(camera.position);
+      if (toItem.dot(ray.direction) <= 0) continue;
+      const rayDistSq = ray.distanceSqToPoint(item.worldPos);
+      const hitRadius = item.type === 'door' || item.type === 'inspect' || item.type === 'npc_wardrobe' ? 1.05 : 0.68;
+      if (rayDistSq <= hitRadius * hitRadius && distPlayer < bestRayDist) {
+        bestRayDist = distPlayer;
+        tappedItem = item;
+      }
+    }
+  }
+
+  if (tappedItem) {
+    const dist = player.pos.distanceTo(tappedItem.worldPos);
+    if (dist <= tappedItem.range + 0.9) {
+      triggerInteract(tappedItem);
+    } else {
+      sound.playClick(360);
+      interactPromptEl.textContent = 'Tiến lại gần hơn để chạm vào...';
+      interactPromptEl.classList.remove('hidden');
+    }
+  } else if (currentTarget) {
+    // Tapping near center crosshair triggers active target
+    const distCenter = Math.hypot(clientX - window.innerWidth / 2, clientY - window.innerHeight / 2);
+    if (distCenter < 95) triggerInteract(currentTarget);
+  }
+}
+
+function triggerInteract(targetItem = currentTarget) {
+  if (!targetItem) return;
+  const id = targetItem.id;
 
   if (id === 'door_kitchen') {
     sound.playDoorCreak();
@@ -698,7 +781,8 @@ function triggerInteract() {
         state.trangDoorUnlocked = true;
         sound.playDoorCreak();
         world.doors.door_trang.open();
-        currentTarget.label = '[E] Cửa Phòng Bé Trang (Đã mở)';
+        currentTarget && (currentTarget.label = '[E] Cửa Phòng Bé Trang (Đã mở)');
+        targetItem.label = '[E] Cửa Phòng Bé Trang (Đã mở)';
         showDialogue('Bé Trang (từ bên trong)', 'Bố ơi!! Bố giải được mã rồi! Con đang trốn trong tủ gỗ nhưng nó bị kẹt hộp nhạc rồi...', 6500, 'trang_door_open');
         updateHUD();
       });
@@ -717,7 +801,7 @@ function triggerInteract() {
         state.dangDoorUnlocked = true;
         sound.playDoorCreak();
         world.doors.door_dang.open();
-        currentTarget.label = '[E] Cửa Phòng Anh Đăng (Đã mở)';
+        targetItem.label = '[E] Cửa Phòng Anh Đăng (Đã mở)';
         showDialogue('Anh Đăng', 'Bố! Bố vào đây đi! Con tưởng cả nhà kẹt trong này mãi mãi rồi...', 6200, 'dang_door_open');
         updateHUD();
       });
@@ -736,7 +820,7 @@ function triggerInteract() {
       setTimeout(() => sound.playDoorCreak(), 250);
       state.masterDoorUnlocked = true;
       world.doors.door_master.open();
-      currentTarget.label = '[E] Cửa Phòng Thờ & Mẹ Toàn (Đã mở)';
+      targetItem.label = '[E] Cửa Phòng Thờ & Mẹ Toàn (Đã mở)';
       showDialogue('Bố Sơn', 'Chìa khóa đồng cổ vừa khít! Mẹ Toàn đang ở bên trong... Mùi hương trầm nồng quá.', 6200, 'son_door_master_open');
       updateHUD();
     } else {
@@ -839,7 +923,7 @@ function triggerInteract() {
     if (!state.rescued.trang) {
       sound.playUnlock();
       state.rescued.trang = true;
-      currentTarget.enabled = false;
+      targetItem.enabled = false;
       moveNpcToFoyer('trang', -1.1, 8.8);
       addClue('trang_saved', 'Đã cứu Bé Trang', 'Trang đã ra Sảnh Chính đợi bố. Con bé nhắc anh Đăng bị kẹt sau cánh cửa cần nguồn điện từ Bếp và đồng hồ 00:15.');
       showDialogue('Bé Trang', 'Con nhớ bố quá! Con sẽ chạy ra Sảnh Chính đứng đợi cạnh cửa trước. Bố nhớ cứu anh Đăng và mẹ Toàn nhé!', 7200, 'trang_rescued');
@@ -852,7 +936,7 @@ function triggerInteract() {
     if (!state.rescued.dang) {
       sound.playUnlock();
       state.rescued.dang = true;
-      currentTarget.enabled = false;
+      targetItem.enabled = false;
       addItem('brass_key', 'Chìa Khóa Đồng Cổ', 'Chìa khóa mở cửa Phòng Thờ & Phòng Ngủ của Mẹ Toàn ở cuối hành lang Bắc.');
       moveNpcToFoyer('dang', 1.1, 8.8);
       addClue('dang_saved', 'Đã cứu Anh Đăng', 'Đăng trao cho bố Chìa Khóa Đồng Cổ mở Phòng Thờ và nhắc dùng đèn UV [Q] đọc tần số Radio trên tường phòng cậu ấy.');
@@ -866,7 +950,7 @@ function triggerInteract() {
     if (!state.rescued.toan) {
       sound.playUnlock();
       state.rescued.toan = true;
-      currentTarget.enabled = false;
+      targetItem.enabled = false;
       moveNpcToFoyer('toan', 0, 8.4);
       addClue('toan_saved', 'Đã cứu Mẹ Toàn', 'Cả gia đình đã đoàn tụ ở Sảnh Chính! Hãy quay lại Cửa Chính Thoát Hiểm.');
       showDialogue('Mẹ Toàn', 'Anh Sơn... cuối cùng anh cũng tìm thấy em. Trang và Đăng đang đợi ngoài Sảnh. Hãy đưa cả nhà ra khỏi cơn ác mộng này đi anh!', 7800, 'toan_rescued');
@@ -878,8 +962,8 @@ function triggerInteract() {
   // PICKUPS
   if (id === 'item_windkey') {
     sound.playUnlock();
-    currentTarget.mesh.visible = false;
-    currentTarget.enabled = false;
+    targetItem.mesh.visible = false;
+    targetItem.enabled = false;
     addItem('wind_key', 'Dây Cót Hộp Nhạc Bằng Đồng', 'Dùng để lên dây cót cho Hộp Nhạc trong phòng Bé Trang.');
     showDialogue('Bố Sơn', 'Nhặt được Dây Cót Hộp Nhạc! Thứ này chắc chắn thuộc về phòng Bé Trang.', 5600, 'son_windkey');
     updateHUD();
@@ -888,8 +972,8 @@ function triggerInteract() {
 
   if (id === 'truth_1') {
     sound.playPaperRustle();
-    currentTarget.mesh.visible = false;
-    currentTarget.enabled = false;
+    targetItem.mesh.visible = false;
+    targetItem.enabled = false;
     state.truthIds.add('truth_1');
     addClue('t1', 'Mảnh Sự Thật #1: Hóa đơn & Lịch', 'Ngày 29/12/2026 — Hóa đơn sửa phanh xe bị bỏ dở. Sơn đã cố lái xe chở cả nhà về quê giữa đêm mưa bão dù kiệt sức.');
     showDialogue('Bố Sơn', 'Tờ lịch ngày 29/12... "Xe chưa kịp thay má phanh, nhưng trời bão quá rồi..." Sao tay mình lại run thế này?', 7200, 'son_truth_1');
@@ -899,8 +983,8 @@ function triggerInteract() {
 
   if (id === 'truth_2') {
     sound.playPaperRustle();
-    currentTarget.mesh.visible = false;
-    currentTarget.enabled = false;
+    targetItem.mesh.visible = false;
+    targetItem.enabled = false;
     state.truthIds.add('truth_2');
     addClue('t2', 'Mảnh Sự Thật #2: Bức vẽ của Trang', 'Bức tranh vẽ chiếc xe lao khỏi dải phân cách lúc 00:15, xung quanh có ánh đèn cấp cứu đỏ xanh.');
     showDialogue('Bố Sơn', 'Bức vẽ này... Không phải quái vật. Đó là ánh đèn xe cấp cứu lúc 00:15 đêm bão...', 6400, 'son_truth_2');
@@ -910,8 +994,8 @@ function triggerInteract() {
 
   if (id === 'truth_3') {
     sound.playPaperRustle();
-    currentTarget.mesh.visible = false;
-    currentTarget.enabled = false;
+    targetItem.mesh.visible = false;
+    targetItem.enabled = false;
     state.truthIds.add('truth_3');
     addClue('t3', 'Mảnh Sự Thật #3: Bản tin tai nạn', 'Vụ tai nạn lúc 00:15: Người cha tên Sơn hôn mê sâu, còn vợ Toàn và hai con Đăng, Trang đã bình an ở phòng hồi sức, đang gọi anh tỉnh lại.');
     showDialogue('Bố Sơn', 'Trời ơi... Toàn, Đăng và Trang đang gọi mình ở ngoài thế giới thực... Ngôi nhà tối này là nỗi ân hận giam cầm chính mình!', 7800, 'son_truth_3');
@@ -1309,20 +1393,12 @@ function animate(now) {
     currentTarget = findBestTarget();
     if (currentTarget) {
       crosshairEl.classList.add('active');
-      interactPromptEl.textContent = currentTarget.label;
+      const cleanLabel = currentTarget.label.replace(/^\[E\]\s*/, '');
+      interactPromptEl.textContent = isTouchDevice ? `Chạm vào: ${cleanLabel}` : currentTarget.label;
       interactPromptEl.classList.remove('hidden');
-      if (touchInteractBtn) {
-        touchInteractBtn.classList.add('ready');
-        const shortLabel = currentTarget.label.replace(/^\[E\]\s*/, '');
-        touchInteractBtn.textContent = shortLabel.length > 22 ? shortLabel.slice(0, 22) + '...' : shortLabel;
-      }
     } else {
       crosshairEl.classList.remove('active');
       interactPromptEl.classList.add('hidden');
-      if (touchInteractBtn) {
-        touchInteractBtn.classList.remove('ready');
-        touchInteractBtn.textContent = 'Tương tác';
-      }
     }
   }
 

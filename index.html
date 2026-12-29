@@ -87,28 +87,31 @@
   <div id="hud" class="hidden">
     <div id="top-bar">
       <div class="rescue-panel">
-        <div class="panel-label">GIA ĐÌNH (BỐ SƠN)</div>
         <div class="member-badges">
           <div id="badge-trang" class="member-badge trapped">
-            <span class="dot"></span> Bé Trang <small id="status-trang">Đang mắc kẹt</small>
+            <span class="dot"></span> Trang <small id="status-trang">Mắc kẹt</small>
           </div>
           <div id="badge-dang" class="member-badge trapped">
-            <span class="dot"></span> Anh Đăng <small id="status-dang">Đang mắc kẹt</small>
+            <span class="dot"></span> Đăng <small id="status-dang">Mắc kẹt</small>
           </div>
           <div id="badge-toan" class="member-badge trapped">
-            <span class="dot"></span> Mẹ Toàn <small id="status-toan">Đang mắc kẹt</small>
+            <span class="dot"></span> Toàn <small id="status-toan">Mắc kẹt</small>
           </div>
         </div>
+        <div id="room-indicator">Sảnh Chính</div>
       </div>
 
       <div class="objective-panel">
-        <div class="panel-label">MỤC TIÊU HIỆN TẠI</div>
+        <div id="quick-actions" class="quick-actions">
+          <button id="touch-light" class="hud-link active" type="button">Đèn</button>
+          <button id="touch-uv" class="hud-link" type="button">UV</button>
+          <button id="touch-voice" class="hud-link active" type="button">Tiếng</button>
+          <button id="touch-map" class="hud-link" type="button">Bản đồ</button>
+        </div>
         <div id="objective-text">Khám phá Sảnh Chính & tìm manh mối giải cứu gia đình</div>
-        <div class="truth-counter">Mảnh Sự Thật: <span id="truth-count">0</span>/3</div>
+        <div class="truth-counter">Sự thật: <span id="truth-count">0</span>/3</div>
       </div>
     </div>
-
-    <div id="room-indicator">Sảnh Chính</div>
 
     <div id="crosshair"></div>
     <div id="interact-prompt" class="hidden"></div>
@@ -122,24 +125,12 @@
       </div>
     </div>
 
-    <!-- Mobile Touch Controls (auto-shown on touchscreens) -->
+    <!-- Clean Fullscreen Touch Surface (no ugly button boxes) -->
     <div id="touch-controls" class="hidden">
+      <div id="touch-move-zone"></div>
       <div id="touch-look-zone"></div>
-      <div id="joystick-zone">
-        <div id="joystick-base">
-          <div id="joystick-stick"></div>
-        </div>
-      </div>
-      <div id="touch-actions">
-        <div class="t-row">
-          <button id="touch-voice" class="t-btn active" type="button">Giọng nói</button>
-          <button id="touch-map" class="t-btn" type="button">Bản đồ</button>
-        </div>
-        <div class="t-row">
-          <button id="touch-light" class="t-btn" type="button">Đèn pin</button>
-          <button id="touch-uv" class="t-btn" type="button">Tia UV</button>
-        </div>
-        <button id="touch-interact" class="t-btn t-interact" type="button">Tương tác</button>
+      <div id="joystick-float" class="hidden">
+        <div id="joystick-stick"></div>
       </div>
     </div>
 
